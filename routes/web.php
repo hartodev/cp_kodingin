@@ -142,46 +142,89 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::post('/logout', [\App\Http\Controllers\Admin\Auth\LoginController::class, 'destroy'])->name('logout');
 
-        // // Dashboard
+        // Dashboard
         Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
-        // // ── Manajemen Kursus ───────────────────────────────────────
+        // ── Dynamic Platform: Manajemen Aplikasi ───────────────────
+        // URL: /admin/applications   Nama: admin.applications.*
+        Route::resource('applications', \App\Http\Controllers\Admin\ApplicationController::class)->except('show');
+
+        // ── Dynamic Platform: Asset, Branding, Tema, Navigasi ──────
+        // URL: /admin/applications/{application}/assets | branding | icon | themes | navigation
+        Route::prefix('applications/{application}')
+            ->name('applications.')
+            ->scopeBindings()
+            ->group(function () {
+                // Asset & Branding
+                Route::get('assets', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'index'])->name('assets.index');
+                Route::post('assets', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'store'])->name('assets.store');
+                Route::delete('assets/{asset}', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'destroy'])->name('assets.destroy');
+
+                Route::post('branding', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'store'])->name('branding.store');
+                Route::delete('branding/{branding}', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'destroy'])->name('branding.destroy');
+
+                Route::delete('icon', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'clearIcon'])->name('icon.destroy');
+
+                // Tema
+                Route::get('themes', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'index'])->name('themes.index');
+                Route::get('themes/create', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'create'])->name('themes.create');
+                Route::post('themes', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'store'])->name('themes.store');
+                Route::get('themes/{theme}/edit', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'edit'])->name('themes.edit');
+                Route::put('themes/{theme}', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'update'])->name('themes.update');
+                Route::delete('themes/{theme}', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'destroy'])->name('themes.destroy');
+                Route::post('themes/{theme}/freeze', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'freeze'])->name('themes.freeze');
+                Route::post('themes/{theme}/discard', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'discard'])->name('themes.discard');
+                Route::post('themes/{theme}/default', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'makeDefault'])->name('themes.default');
+                Route::post('themes/{theme}/versions/{version}/restore', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'restore'])->name('themes.versions.restore');
+
+                // Navigasi  <<< BARU
+                // Nama parameter {navigationMenu} harus persis begini agar scopeBindings
+                // menemukan relasi Application::navigationMenus().
+                Route::get('navigation', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'index'])->name('navigation.index');
+                Route::get('navigation/create', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'create'])->name('navigation.create');
+                Route::post('navigation', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'store'])->name('navigation.store');
+                Route::get('navigation/{navigationMenu}/edit', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'edit'])->name('navigation.edit');
+                Route::put('navigation/{navigationMenu}', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'update'])->name('navigation.update');
+                Route::delete('navigation/{navigationMenu}', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'destroy'])->name('navigation.destroy');
+            });
+
+        // ── Manajemen Kursus ───────────────────────────────────────
         Route::resource('courses', \App\Http\Controllers\Admin\CourseController::class);
         Route::resource('courses.chapters', \App\Http\Controllers\Admin\CourseChapterController::class);
         Route::resource('courses.chapters.lessons', \App\Http\Controllers\Admin\CourseLessonController::class);
         Route::post('courses/{course}/chapters/reorder', [\App\Http\Controllers\Admin\CourseChapterController::class, 'reorder'])->name('courses.chapters.reorder');
         Route::post('courses/{course}/chapters/{chapter}/lessons/reorder', [\App\Http\Controllers\Admin\CourseLessonController::class, 'reorder'])->name('courses.chapters.lessons.reorder');
 
-        // // Kategori, Level, Tag
+        // Kategori, Level, Tag
         Route::resource('categories', \App\Http\Controllers\Admin\CourseCategoryController::class);
         Route::resource('levels', \App\Http\Controllers\Admin\CourseLevelController::class);
         Route::resource('tags', \App\Http\Controllers\Admin\TagController::class);
 
-        // // ── Manajemen User & Enrollment ────────────────────────────
+        // ── Manajemen User & Enrollment ────────────────────────────
         Route::resource('users', \App\Http\Controllers\Admin\UserController::class);
         Route::resource('enrollments', \App\Http\Controllers\Admin\EnrollmentController::class)->only(['index', 'show', 'destroy']);
         Route::patch('enrollments/{enrollment}/toggle-access', [\App\Http\Controllers\Admin\EnrollmentController::class, 'toggleAccess'])->name('enrollments.toggleAccess');
 
-        // // ── Verifikasi YouTube ─────────────────────────────────────
+        // ── Verifikasi YouTube ─────────────────────────────────────
         Route::get('verifications', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'index'])->name('verifications.index');
         Route::get('verifications/{verification}', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'show'])->name('verifications.show');
         Route::patch('verifications/{verification}/approve', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'approve'])->name('verifications.approve');
         Route::patch('verifications/{verification}/reject', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'reject'])->name('verifications.reject');
 
-        // // ── Order ──────────────────────────────────────────────────
+        // ── Order ──────────────────────────────────────────────────
         Route::resource('orders', \App\Http\Controllers\Admin\OrderController::class)->only(['index', 'show']);
 
-        // // ── Review ─────────────────────────────────────────────────
+        // ── Review ─────────────────────────────────────────────────
         Route::resource('reviews', \App\Http\Controllers\Admin\ReviewController::class)->only(['index', 'destroy']);
         Route::patch('reviews/{review}/toggle', [\App\Http\Controllers\Admin\ReviewController::class, 'toggle'])->name('reviews.toggle');
 
-        // // ── Blog ───────────────────────────────────────────────────
+        // ── Blog ───────────────────────────────────────────────────
         Route::resource('blogs', \App\Http\Controllers\Admin\BlogController::class);
         Route::resource('blog-categories', \App\Http\Controllers\Admin\BlogCategoryController::class);
         Route::resource('blog-comments', \App\Http\Controllers\Admin\BlogCommentController::class)->only(['index', 'destroy']);
         Route::patch('blog-comments/{comment}/toggle', [\App\Http\Controllers\Admin\BlogCommentController::class, 'toggle'])->name('blog-comments.toggle');
 
-        // // ── Portfolio ──────────────────────────────────────────────
+        // ── Portfolio ──────────────────────────────────────────────
         Route::resource('portfolios', \App\Http\Controllers\Admin\PortfolioController::class);
         Route::post('portfolios/reorder', [\App\Http\Controllers\Admin\PortfolioController::class, 'reorder'])->name('portfolios.reorder');
 
