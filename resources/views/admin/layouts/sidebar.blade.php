@@ -162,6 +162,21 @@
         </a>
     </div>
 
+    {{-- DYNAMIC PLATFORM --}}
+    <div class="menu-group">
+        <div class="menu-title">Dynamic Platform</div>
+        <a href="{{ route('admin.applications.index') }}"
+            class="menu-item {{ request()->routeIs('admin.applications.*') ? 'active' : '' }}">
+            <i class="fas fa-mobile-alt menu-icon"></i>
+            <span>Aplikasi</span>
+        </a>
+        <a href="{{ route('admin.components.index') }}"
+            class="menu-item {{ request()->routeIs('admin.components.*') ? 'active' : '' }}">
+            <i class="fas fa-puzzle-piece menu-icon"></i>
+            <span>Katalog Komponen</span>
+        </a>
+    </div>
+
     {{-- SETTINGS --}}
     <div class="menu-group">
         <div class="menu-title">Settings</div>

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Banner extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\CastsFromMethod;
 
     protected $guarded = [];
 

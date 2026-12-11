@@ -8,10 +8,16 @@ use Illuminate\Http\Request;
 class Authenticate extends Middleware
 {
     /**
-     * Get the path the user should be redirected to when they are not authenticated.
+     * Ke mana tamu diarahkan saat membuka halaman yang butuh login.
+     * Proyek ini tidak punya rute bernama "login"; yang ada auth.login dan admin.login.
+     * API (api/*) tidak diarahkan, melainkan dibalas 401 JSON.
      */
     protected function redirectTo(Request $request): ?string
     {
-        return $request->expectsJson() ? null : route('login');
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return null;
+        }
+
+        return $request->is('admin', 'admin/*') ? route('admin.login') : route('auth.login');
     }
 }

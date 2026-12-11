@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CastsFromMethod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
-    use HasFactory;
+    use HasFactory, CastsFromMethod;
 
     protected $guarded = [];
 
@@ -21,53 +22,65 @@ class Order extends Model
         ];
     }
 
-    // ── Relasi ke user ────────────────────────────────────────────
+    // -- Relasi ke user --------------------------------------------
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    // ── Item kursus dalam order ini ───────────────────────────────
+    // -- Item kursus dalam order ini -------------------------------
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
-    // ── Verifikasi YouTube untuk order ini ────────────────────────
+    // -- Verifikasi YouTube untuk order ini ------------------------
     public function youtubeVerification(): HasOne
     {
         return $this->hasOne(YoutubeVerification::class);
     }
 
-    // ── Enrollments yang lahir dari order ini ─────────────────────
+    // -- Enrollments yang lahir dari order ini ---------------------
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
     }
 
-    // ── Scope: menunggu verifikasi ────────────────────────────────
+    // -- Scope: menunggu verifikasi --------------------------------
     public function scopeWaitingVerification($query)
     {
         return $query->where('status', 'waiting_verification');
     }
 
-    // ── Scope: sudah verified ─────────────────────────────────────
+    // -- Scope: sudah verified -------------------------------------
     public function scopeVerified($query)
     {
         return $query->where('status', 'verified');
     }
 
-    // ── Helper: cek apakah order ini sudah verified ───────────────
+    // -- Helper: cek apakah order ini sudah verified ---------------
     public function isVerified(): bool
     {
         return $this->status === 'verified';
     }
 
-    // ── Helper: generate invoice ID ───────────────────────────────
+    /**
+     * Nomor invoice berikutnya untuk HARI INI: INV-20261209-0001, -0002, dst.
+     * Hanya nomor berakhiran angka yang dihitung (data seeder berakhiran huruf diabaikan).
+     * Bentrok saat checkout bersamaan ditangani App\Support\UniqueRetry di CheckoutController.
+     */
     public static function generateInvoiceId(): string
     {
-        $latest = static::latest()->first();
-        $number = $latest ? (int) substr($latest->invoice_id, -4) + 1 : 1;
-        return 'INV-' . now()->format('Ymd') . '-' . str_pad($number, 4, '0', STR_PAD_LEFT);
+        $prefix = 'INV-' . now()->format('Ymd') . '-';
+
+        $last = static::query()
+            ->where('invoice_id', 'like', $prefix . '%')
+            ->pluck('invoice_id')
+            ->map(fn($id) => substr($id, strlen($prefix)))
+            ->filter(fn($suffix) => ctype_digit($suffix))
+            ->map(fn($suffix) => (int) $suffix)
+            ->max() ?? 0;
+
+        return $prefix . str_pad((string) ($last + 1), 4, '0', STR_PAD_LEFT);
     }
 }

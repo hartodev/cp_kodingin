@@ -11,13 +11,16 @@
             <input type="text" name="q" value="{{ $q }}" placeholder="Cari nama atau key..." style="width:260px">
             <button class="btn btn-gray" type="submit">Cari</button>
         </form>
-        <a class="btn" href="{{ route('admin.applications.create') }}">+ Tambah Aplikasi</a>
+        <div>
+            <a class="btn btn-gray" href="{{ route('admin.components.index') }}">Katalog Komponen</a>
+            <a class="btn" href="{{ route('admin.applications.create') }}">+ Tambah Aplikasi</a>
+        </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>#</th><th>Key</th><th>Nama</th><th>Versi</th><th>Status</th><th style="width:390px">Aksi</th>
+                <th>#</th><th>Key</th><th>Nama</th><th>Versi</th><th>Status</th><th style="width:640px">Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -34,7 +37,11 @@
                     <a class="btn btn-sm" href="{{ route('admin.applications.assets.index', $app) }}">Asset</a>
                     <a class="btn btn-sm" href="{{ route('admin.applications.themes.index', $app) }}">Tema</a>
                     <a class="btn btn-sm" href="{{ route('admin.applications.navigation.index', $app) }}">Navigasi</a>
-                    <a class="btn btn-sm" href="{{ route('admin.applications.edit', $app) }}">Edit</a>
+                    <a class="btn btn-sm" href="{{ route('admin.applications.data-sources.index', $app) }}">Data Source</a>
+                    <a class="btn btn-sm" href="{{ route('admin.applications.templates.index', $app) }}">Template</a>
+                    <a class="btn btn-sm" href="{{ route('admin.applications.layouts.index', $app) }}">Layout</a>
+                    <a href="{{ route('admin.applications.publications.index', $app) }}" class="btn btn-sm">Publikasi</a>
+                                <a class="btn btn-sm" href="{{ route('admin.applications.edit', $app) }}">Edit</a>
                     <form class="inline" method="POST" action="{{ route('admin.applications.destroy', $app) }}"
                           onsubmit="return confirm('Hapus aplikasi {{ $app->name }}?')">
                         @csrf

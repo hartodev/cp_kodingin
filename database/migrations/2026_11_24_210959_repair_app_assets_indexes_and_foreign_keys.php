@@ -1,10 +1,12 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Memasang foreign key dan index app_assets setelah tabel applications dan users ada.
+ */
 return new class extends Migration
 {
     public function up(): void
@@ -20,15 +22,8 @@ return new class extends Migration
                 ->on('users')
                 ->nullOnDelete();
 
-            $table->index(
-                ['application_id', 'type'],
-                'app_assets_app_type_idx'
-            );
-
-            $table->index(
-                ['application_id', 'checksum'],
-                'app_assets_app_checksum_idx'
-            );
+            $table->index(['application_id', 'type'], 'app_assets_app_type_idx');
+            $table->index(['application_id', 'checksum'], 'app_assets_app_checksum_idx');
         });
     }
 

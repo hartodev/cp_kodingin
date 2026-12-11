@@ -1,0 +1,219 @@
+/* ============================================================
+   Dynamic Platform - panel terang di dalam tema admin gelap.
+   Hanya berlaku di dalam .dp-scope, jadi halaman admin lain tidak terpengaruh.
+   Selektor elemen memakai :where() agar kelas pada masing-masing view tetap menang.
+   ============================================================ */
+
+.dp-scope {
+    background: #f8f9fa;
+    color: #212529;
+    border-radius: 16px;
+    padding: 1.5rem;
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 14px;
+}
+
+:where(.dp-scope) a {
+    color: #1f3864;
+}
+
+:where(.dp-scope) code {
+    background: #f1f3f5;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #343a40;
+}
+
+/* kartu dan judul */
+.dp-scope .card {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 0;
+    color: #212529;
+}
+
+:where(.dp-scope) h1 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #212529;
+    background: none;
+    -webkit-text-fill-color: initial;
+}
+
+/* tabel */
+:where(.dp-scope) table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+:where(.dp-scope) th {
+    text-align: left;
+    padding: 10px;
+    background: #f1f3f5;
+    color: #495057;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: normal;
+    border-bottom: 1px solid #dee2e6;
+}
+
+:where(.dp-scope) td {
+    text-align: left;
+    padding: 10px;
+    color: #212529;
+    font-size: 14px;
+    vertical-align: top;
+    border-bottom: 1px solid #dee2e6;
+}
+
+:where(.dp-scope) tr:last-child td {
+    border-bottom: 1px solid #dee2e6;
+}
+
+:where(.dp-scope) tr:hover td {
+    background: transparent;
+}
+
+/* tombol */
+.dp-scope .btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 0;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+    font-family: inherit;
+    color: #fff;
+    background: #1f3864;
+}
+
+.dp-scope .btn:hover {
+    opacity: .9;
+}
+
+.dp-scope .btn-gray {
+    background: #6c757d;
+}
+
+.dp-scope .btn-red {
+    background: #c92a2a;
+}
+
+.dp-scope .btn-sm {
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+:where(.dp-scope) a.btn {
+    color: #fff;
+}
+
+/* lencana */
+.dp-scope .badge {
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.dp-scope .badge-active {
+    background: #d3f9d8;
+    color: #2b8a3e;
+}
+
+.dp-scope .badge-inactive {
+    background: #e9ecef;
+    color: #495057;
+}
+
+/* pesan */
+.dp-scope .alert {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    border: 0;
+    font-size: 14px;
+}
+
+.dp-scope .alert-success {
+    background: #d3f9d8;
+    color: #2b8a3e;
+}
+
+.dp-scope .alert-error,
+.dp-scope .alert-danger {
+    background: #ffe3e3;
+    color: #c92a2a;
+}
+
+.dp-scope .alert-info {
+    background: #e7f5ff;
+    color: #1971c2;
+}
+
+.dp-scope .alert-warning {
+    background: #fff3bf;
+    color: #e67700;
+}
+
+/* toolbar dan form */
+.dp-scope .toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.dp-scope .form-row {
+    margin-bottom: 14px;
+}
+
+:where(.dp-scope) label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #212529;
+}
+
+:where(.dp-scope) input[type=text],
+:where(.dp-scope) input[type=email],
+:where(.dp-scope) input[type=password],
+:where(.dp-scope) input[type=number],
+:where(.dp-scope) textarea,
+:where(.dp-scope) select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    font: inherit;
+    color: #212529;
+    background: #fff;
+}
+
+:where(.dp-scope) input[readonly] {
+    background: #f1f3f5;
+}
+
+.dp-scope .hint {
+    color: #868e96;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.dp-scope .err {
+    color: #c92a2a;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.dp-scope .inline {
+    display: inline;
+}

@@ -2,13 +2,15 @@
 
 namespace App\Exceptions;
 
+use App\Support\ApiExceptionRenderer;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Request;
 use Throwable;
 
 class Handler extends ExceptionHandler
 {
     /**
-     * The list of the inputs that are never flashed to the session on validation exceptions.
+     * Input yang tidak pernah disimpan ke session saat validasi gagal.
      *
      * @var array<int, string>
      */
@@ -18,13 +20,12 @@ class Handler extends ExceptionHandler
         'password_confirmation',
     ];
 
-    /**
-     * Register the exception handling callbacks for the application.
-     */
     public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
-            //
+        // Semua galat di api/* -> envelope {status, message, data}.
+        // Untuk halaman web, renderer mengembalikan null sehingga tampilan bawaan Laravel tetap dipakai.
+        $this->renderable(function (Throwable $e, Request $request) {
+            return ApiExceptionRenderer::render($e, $request);
         });
     }
 }

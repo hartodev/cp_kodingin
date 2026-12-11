@@ -1,186 +1,230 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin as AdminApi;
+use App\Http\Controllers\Api\V1\AppConfigController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DataController;
+use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Middleware\EnsureApiAdmin;
+use App\Http\Middleware\ForceJsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-// ============================================================
-// API v1
-// ============================================================
- 
-Route::prefix('v1')->name('api.')->group(function () {
- 
-    // ==============================================
-    // PUBLIC — tidak perlu login
-    // ==============================================
- 
-    // Auth
-    // Route::post('/auth/register', [\App\Http\Controllers\Api\Auth\RegisterController::class, 'store'])->name('auth.register');
-    // Route::post('/auth/login', [\App\Http\Controllers\Api\Auth\LoginController::class, 'store'])->name('auth.login');
- 
-    // Kursus
-    // Route::get('/courses', [\App\Http\Controllers\Api\CourseController::class, 'index'])->name('courses.index');
-    // Route::get('/courses/{slug}', [\App\Http\Controllers\Api\CourseController::class, 'show'])->name('courses.show');
-    // Route::get('/categories', [\App\Http\Controllers\Api\CourseCategoryController::class, 'index'])->name('categories.index');
-    // Route::get('/levels', [\App\Http\Controllers\Api\CourseLevelController::class, 'index'])->name('levels.index');
-    // Route::get('/tags', [\App\Http\Controllers\Api\TagController::class, 'index'])->name('tags.index');
- 
-    // // Blog
-    // Route::get('/blogs', [\App\Http\Controllers\Api\BlogController::class, 'index'])->name('blogs.index');
-    // Route::get('/blogs/{slug}', [\App\Http\Controllers\Api\BlogController::class, 'show'])->name('blogs.show');
-    // Route::get('/blog-categories', [\App\Http\Controllers\Api\BlogCategoryController::class, 'index'])->name('blog-categories.index');
- 
-    // // Halaman depan
-    // Route::get('/testimonials', [\App\Http\Controllers\Api\TestimonialController::class, 'index'])->name('testimonials.index');
-    // Route::get('/faqs', [\App\Http\Controllers\Api\FaqController::class, 'index'])->name('faqs.index');
-    // Route::get('/banners', [\App\Http\Controllers\Api\BannerController::class, 'index'])->name('banners.index');
-    // Route::get('/social-links', [\App\Http\Controllers\Api\SocialLinkController::class, 'index'])->name('social-links.index');
-    // Route::get('/portfolio', [\App\Http\Controllers\Api\PortfolioController::class, 'index'])->name('portfolio.index');
- 
-    // // Contact & Newsletter
-    // Route::post('/contact', [\App\Http\Controllers\Api\ContactController::class, 'store'])->name('contact.store');
-    // Route::post('/newsletter/subscribe', [\App\Http\Controllers\Api\NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
- 
-    // ============================================================
-    // USER — auth:sanctum + role:user
-    // ============================================================
- 
-    Route::middleware(['auth:sanctum', 'role:user'])
-        ->name('user.')
-        ->group(function () {
- 
-        //     // Auth
-        //     Route::post('/auth/logout', [\App\Http\Controllers\Api\Auth\LoginController::class, 'destroy'])->name('auth.logout');
-        //     Route::get('/auth/me', [\App\Http\Controllers\Api\Auth\LoginController::class, 'me'])->name('auth.me');
- 
-        //     // Profile
-        //     Route::get('/profile', [\App\Http\Controllers\Api\User\ProfileController::class, 'show'])->name('profile.show');
-        //     Route::put('/profile', [\App\Http\Controllers\Api\User\ProfileController::class, 'update'])->name('profile.update');
-        //     Route::put('/profile/password', [\App\Http\Controllers\Api\User\ProfileController::class, 'updatePassword'])->name('profile.password');
- 
-        //     // My Courses
-        //     Route::get('/my-courses', [\App\Http\Controllers\Api\User\EnrollmentController::class, 'index'])->name('my-courses.index');
- 
-        //     // Wishlist
-        //     Route::get('/wishlist', [\App\Http\Controllers\Api\User\WishlistController::class, 'index'])->name('wishlist.index');
-        //     Route::post('/wishlist/toggle/{course}', [\App\Http\Controllers\Api\User\WishlistController::class, 'toggle'])->name('wishlist.toggle');
- 
-        //     // Cart
-        //     Route::get('/cart', [\App\Http\Controllers\Api\User\CartController::class, 'index'])->name('cart.index');
-        //     Route::post('/cart', [\App\Http\Controllers\Api\User\CartController::class, 'store'])->name('cart.store');
-        //     Route::delete('/cart/{cart}', [\App\Http\Controllers\Api\User\CartController::class, 'destroy'])->name('cart.destroy');
- 
-        //     // Checkout & Verifikasi YouTube
-        //     Route::post('/checkout', [\App\Http\Controllers\Api\User\CheckoutController::class, 'store'])->name('checkout.store');
-        //     Route::get('/checkout/{order}', [\App\Http\Controllers\Api\User\CheckoutController::class, 'show'])->name('checkout.show');
-        //     Route::post('/verification/{order}/submit', [\App\Http\Controllers\Api\User\YoutubeVerificationController::class, 'submit'])->name('verification.submit');
-        //     Route::get('/verification/{order}/status', [\App\Http\Controllers\Api\User\YoutubeVerificationController::class, 'status'])->name('verification.status');
- 
-        //     // Notifikasi
-        //     Route::get('/notifications', [\App\Http\Controllers\Api\User\NotificationController::class, 'index'])->name('notifications.index');
-        //     Route::post('/notifications/{notification}/read', [\App\Http\Controllers\Api\User\NotificationController::class, 'markRead'])->name('notifications.read');
-        //     Route::post('/notifications/read-all', [\App\Http\Controllers\Api\User\NotificationController::class, 'readAll'])->name('notifications.readAll');
- 
-        //     // Sertifikat
-        //     Route::get('/certificates', [\App\Http\Controllers\Api\User\CertificateController::class, 'index'])->name('certificates.index');
-        //     Route::get('/certificates/{certificate}/download', [\App\Http\Controllers\Api\User\CertificateController::class, 'download'])->name('certificates.download');
- 
-        //     // ── Halaman Belajar (harus enroll) ────────────────────
-        //     Route::middleware('enrolled')->group(function () {
-        //         Route::get('/learn/{course}', [\App\Http\Controllers\Api\User\LearnController::class, 'index'])->name('learn.index');
-        //         Route::get('/learn/{course}/lessons', [\App\Http\Controllers\Api\User\LearnController::class, 'lessons'])->name('learn.lessons');
-        //         Route::get('/learn/{course}/lessons/{lesson}', [\App\Http\Controllers\Api\User\LearnController::class, 'show'])->name('learn.show');
-        //         Route::post('/learn/{course}/lessons/{lesson}/progress', [\App\Http\Controllers\Api\User\LearnController::class, 'updateProgress'])->name('learn.progress');
-        //     });
- 
-        //     // Review kursus
-        //     Route::post('/courses/{course}/review', [\App\Http\Controllers\Api\User\ReviewController::class, 'store'])->name('reviews.store');
-        //     Route::put('/courses/{course}/review', [\App\Http\Controllers\Api\User\ReviewController::class, 'update'])->name('reviews.update');
-        //     Route::delete('/courses/{course}/review', [\App\Http\Controllers\Api\User\ReviewController::class, 'destroy'])->name('reviews.destroy');
- 
-        //     // Diskusi kursus
-        //     Route::get('/courses/{course}/discussions', [\App\Http\Controllers\Api\User\DiscussionController::class, 'index'])->name('discussions.index');
-        //     Route::post('/courses/{course}/discussions', [\App\Http\Controllers\Api\User\DiscussionController::class, 'store'])->name('discussions.store');
-        //     Route::delete('/discussions/{thread}', [\App\Http\Controllers\Api\User\DiscussionController::class, 'destroy'])->name('discussions.destroy');
-        //     Route::get('/discussions/{thread}/replies', [\App\Http\Controllers\Api\User\DiscussionReplyController::class, 'index'])->name('discussions.replies.index');
-        //     Route::post('/discussions/{thread}/replies', [\App\Http\Controllers\Api\User\DiscussionReplyController::class, 'store'])->name('discussions.replies.store');
-        //     Route::post('/discussions/replies/{reply}/answer', [\App\Http\Controllers\Api\User\DiscussionReplyController::class, 'markAnswer'])->name('discussions.replies.answer');
-        //     Route::delete('/discussions/replies/{reply}', [\App\Http\Controllers\Api\User\DiscussionReplyController::class, 'destroy'])->name('discussions.replies.destroy');
- 
-        //     // Komentar blog
-        //     Route::post('/blogs/{blog}/comments', [\App\Http\Controllers\Api\User\BlogCommentController::class, 'store'])->name('blog.comments.store');
-        //     Route::delete('/blogs/comments/{comment}', [\App\Http\Controllers\Api\User\BlogCommentController::class, 'destroy'])->name('blog.comments.destroy');
-        });
- 
-    // ============================================================
-    // ADMIN — auth:sanctum + role:admin
-    // ============================================================
- 
-    Route::middleware(['auth:sanctum', 'role:admin'])
-        ->prefix('admin')
-        ->name('admin.')
-        ->group(function () {
- 
-            // // Dashboard stats
-            // Route::get('/dashboard', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'index'])->name('dashboard');
- 
-            // // ── Manajemen Kursus ───────────────────────────────────
-            // Route::apiResource('courses', \App\Http\Controllers\Api\Admin\CourseController::class);
-            // Route::apiResource('courses.chapters', \App\Http\Controllers\Api\Admin\CourseChapterController::class);
-            // Route::apiResource('courses.chapters.lessons', \App\Http\Controllers\Api\Admin\CourseLessonController::class);
-            // Route::post('courses/{course}/chapters/reorder', [\App\Http\Controllers\Api\Admin\CourseChapterController::class, 'reorder'])->name('courses.chapters.reorder');
-            // Route::post('courses/{course}/chapters/{chapter}/lessons/reorder', [\App\Http\Controllers\Api\Admin\CourseLessonController::class, 'reorder'])->name('courses.chapters.lessons.reorder');
- 
-            // // Kategori, Level, Tag
-            // Route::apiResource('categories', \App\Http\Controllers\Api\Admin\CourseCategoryController::class);
-            // Route::apiResource('levels', \App\Http\Controllers\Api\Admin\CourseLevelController::class);
-            // Route::apiResource('tags', \App\Http\Controllers\Api\Admin\TagController::class);
- 
-            // // ── Manajemen User & Enrollment ────────────────────────
-            // Route::apiResource('users', \App\Http\Controllers\Api\Admin\UserController::class);
-            // Route::apiResource('enrollments', \App\Http\Controllers\Api\Admin\EnrollmentController::class)->only(['index', 'show', 'destroy']);
-            // Route::patch('enrollments/{enrollment}/toggle-access', [\App\Http\Controllers\Api\Admin\EnrollmentController::class, 'toggleAccess'])->name('enrollments.toggleAccess');
- 
-            // // ── Verifikasi YouTube ─────────────────────────────────
-            // Route::get('verifications', [\App\Http\Controllers\Api\Admin\YoutubeVerificationController::class, 'index'])->name('verifications.index');
-            // Route::get('verifications/{verification}', [\App\Http\Controllers\Api\Admin\YoutubeVerificationController::class, 'show'])->name('verifications.show');
-            // Route::patch('verifications/{verification}/approve', [\App\Http\Controllers\Api\Admin\YoutubeVerificationController::class, 'approve'])->name('verifications.approve');
-            // Route::patch('verifications/{verification}/reject', [\App\Http\Controllers\Api\Admin\YoutubeVerificationController::class, 'reject'])->name('verifications.reject');
- 
-            // // ── Order ──────────────────────────────────────────────
-            // Route::apiResource('orders', \App\Http\Controllers\Api\Admin\OrderController::class)->only(['index', 'show']);
- 
-            // // ── Review ─────────────────────────────────────────────
-            // Route::apiResource('reviews', \App\Http\Controllers\Api\Admin\ReviewController::class)->only(['index', 'destroy']);
-            // Route::patch('reviews/{review}/toggle', [\App\Http\Controllers\Api\Admin\ReviewController::class, 'toggle'])->name('reviews.toggle');
- 
-            // // ── Blog ───────────────────────────────────────────────
-            // Route::apiResource('blogs', \App\Http\Controllers\Api\Admin\BlogController::class);
-            // Route::apiResource('blog-categories', \App\Http\Controllers\Api\Admin\BlogCategoryController::class);
-            // Route::apiResource('blog-comments', \App\Http\Controllers\Api\Admin\BlogCommentController::class)->only(['index', 'destroy']);
-            // Route::patch('blog-comments/{comment}/toggle', [\App\Http\Controllers\Api\Admin\BlogCommentController::class, 'toggle'])->name('blog-comments.toggle');
- 
-            // // ── Portfolio ──────────────────────────────────────────
-            // Route::apiResource('portfolios', \App\Http\Controllers\Api\Admin\PortfolioController::class);
-            // Route::post('portfolios/reorder', [\App\Http\Controllers\Api\Admin\PortfolioController::class, 'reorder'])->name('portfolios.reorder');
- 
-            // // ── Konten Halaman ─────────────────────────────────────
-            // Route::apiResource('testimonials', \App\Http\Controllers\Api\Admin\TestimonialController::class);
-            // Route::apiResource('faqs', \App\Http\Controllers\Api\Admin\FaqController::class);
-            // Route::apiResource('banners', \App\Http\Controllers\Api\Admin\BannerController::class);
-            // Route::apiResource('social-links', \App\Http\Controllers\Api\Admin\SocialLinkController::class);
- 
-            // // ── Contact & Newsletter ───────────────────────────────
-            // Route::get('contacts', [\App\Http\Controllers\Api\Admin\ContactController::class, 'index'])->name('contacts.index');
-            // Route::get('contacts/{contact}', [\App\Http\Controllers\Api\Admin\ContactController::class, 'show'])->name('contacts.show');
-            // Route::patch('contacts/{contact}/read', [\App\Http\Controllers\Api\Admin\ContactController::class, 'markRead'])->name('contacts.read');
-            // Route::delete('contacts/{contact}', [\App\Http\Controllers\Api\Admin\ContactController::class, 'destroy'])->name('contacts.destroy');
-            // Route::get('newsletters', [\App\Http\Controllers\Api\Admin\NewsletterController::class, 'index'])->name('newsletters.index');
-            // Route::delete('newsletters/{newsletter}', [\App\Http\Controllers\Api\Admin\NewsletterController::class, 'destroy'])->name('newsletters.destroy');
- 
-            // // ── Diskusi ────────────────────────────────────────────
-            // Route::apiResource('discussions', \App\Http\Controllers\Api\Admin\DiscussionController::class)->only(['index', 'show', 'destroy']);
-            // Route::apiResource('discussion-replies', \App\Http\Controllers\Api\Admin\DiscussionReplyController::class)->only(['destroy']);
- 
-            // // ── Settings ───────────────────────────────────────────
-            // Route::get('settings', [\App\Http\Controllers\Api\Admin\SettingController::class, 'index'])->name('settings.index');
-            // Route::post('settings', [\App\Http\Controllers\Api\Admin\SettingController::class, 'update'])->name('settings.update');
-        });
+
+/*
+|--------------------------------------------------------------------------
+| API Routes  (semua diawali /api oleh RouteServiceProvider)
+|--------------------------------------------------------------------------
+| Format respons seragam: {status, message, data}.
+| Jika file ini sebelumnya memuat route lain milik Anda, letakkan di bagian paling bawah.
+*/
+
+// Bawaan Laravel
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
 });
+
+// ============================================================
+// 1. PUBLIC CONFIG API  - dibaca Flutter dan Web (tanpa login)
+//    /api/v1/app/{appKey}/{platform}/...
+// ============================================================
+
+Route::prefix('v1/app/{appKey}/{platform}')
+    ->where(['appKey' => '[a-z0-9][a-z0-9_-]*', 'platform' => 'mobile|web'])
+    ->middleware([ForceJsonResponse::class, 'throttle:120,1'])
+    ->name('api.v1.app.')
+    ->group(function () {
+        Route::get('version', [AppConfigController::class, 'version'])->name('version');
+        Route::get('config', [AppConfigController::class, 'config'])->name('config');
+        Route::get('branding', [AppConfigController::class, 'branding'])->name('branding');
+        Route::get('theme', [AppConfigController::class, 'theme'])->name('theme');
+        Route::get('navigation', [AppConfigController::class, 'navigation'])->name('navigation');
+        Route::get('layouts/{page}', [AppConfigController::class, 'layout'])
+            ->where('page', '[a-z0-9][a-z0-9_-]*')
+            ->name('layouts.show');
+    });
+
+// ============================================================
+// 2. AUTH API  - akun berbasis token (Sanctum)
+//    /api/v1/auth/...
+// ============================================================
+
+Route::prefix('v1/auth')
+    ->middleware(ForceJsonResponse::class)
+    ->name('api.v1.auth.')
+    ->group(function () {
+        Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
+
+        // Dibatasi ketat: 5 kali per menit per IP
+        Route::middleware('throttle:5,1')->group(function () {
+            Route::post('register', [AuthController::class, 'register'])->name('register');
+            Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('forgot-password');
+            Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('reset-password');
+        });
+
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::get('me', [AuthController::class, 'me'])->name('me');
+            Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+            Route::post('logout-all', [AuthController::class, 'logoutAll'])->name('logout-all');
+        });
+    });
+
+// ============================================================
+// 2b. PROFIL API  - milik pengguna yang login
+//     /api/v1/me/...
+// ============================================================
+
+Route::prefix('v1/me')
+    ->middleware([ForceJsonResponse::class, 'auth:sanctum', 'throttle:60,1'])
+    ->name('api.v1.me.')
+    ->group(function () {
+        Route::get('/', [ProfileController::class, 'show'])->name('show');
+        Route::put('/', [ProfileController::class, 'update'])->name('update');
+        Route::put('password', [ProfileController::class, 'password'])->name('password');
+        Route::post('avatar', [ProfileController::class, 'uploadAvatar'])->middleware('throttle:10,1')->name('avatar.upload');
+        Route::delete('avatar', [ProfileController::class, 'deleteAvatar'])->name('avatar.delete');
+        Route::delete('/', [ProfileController::class, 'destroy'])->middleware('throttle:5,1')->name('destroy');
+    });
+
+// ============================================================
+// 3. DATA API  - sumber data komponen (Data Source)
+//    /api/v1/data/...   Daftar lengkap: App\Support\DataEndpointRegistry
+// ============================================================
+
+Route::prefix('v1/data')
+    ->middleware(ForceJsonResponse::class)
+    ->name('api.v1.data.')
+    ->group(function () {
+    // Publik
+    Route::middleware('throttle:120,1')->group(function () {
+        Route::get('banners', [DataController::class, 'banners'])->name('banners');
+        Route::get('courses', [DataController::class, 'courses'])->name('courses');
+        Route::get('testimonials', [DataController::class, 'testimonials'])->name('testimonials');
+        Route::get('faqs', [DataController::class, 'faqs'])->name('faqs');
+    });
+
+    // Kirim data (dibatasi ketat)
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::post('contact', [DataController::class, 'contact'])->name('contact');
+        Route::post('newsletter', [DataController::class, 'newsletter'])->name('newsletter');
+    });
+
+    // Wajib login
+    Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+            Route::get('my-summary', [DataController::class, 'mySummary'])->name('my-summary');
+            Route::get('my-courses', [DataController::class, 'myCourses'])->name('my-courses');
+            Route::get('notifications', [DataController::class, 'notifications'])->name('notifications');
+        });
+    });
+
+// ============================================================
+// 4. ADMIN API  - mengelola seluruh konfigurasi (token admin)
+//    /api/v1/admin/...
+//    409 = konflik atau keadaan tidak mengizinkan (lock kedaluwarsa, draft sudah ada, dsb.)
+//    422 = data tidak valid, atau konfigurasi belum layak dipublikasikan
+// ============================================================
+
+Route::prefix('v1/admin')
+    ->middleware([ForceJsonResponse::class, 'auth:sanctum', EnsureApiAdmin::class, 'throttle:120,1'])
+    ->name('api.v1.admin.')
+    ->group(function () {
+
+    // -- Katalog acuan (hanya baca) --------------------
+    Route::get('catalog/meta', [AdminApi\CatalogController::class, 'meta'])->name('catalog.meta');
+    Route::get('catalog/components', [AdminApi\CatalogController::class, 'components'])->name('catalog.components');
+    Route::get('catalog/components/{key}', [AdminApi\CatalogController::class, 'component'])
+        ->where('key', '[a-z0-9_]+')->name('catalog.component');
+    Route::get('catalog/data-endpoints', [AdminApi\CatalogController::class, 'dataEndpoints'])->name('catalog.data-endpoints');
+
+    // -- Aplikasi --------------------
+    Route::get('applications', [AdminApi\ApplicationController::class, 'index'])->name('applications.index');
+    Route::post('applications', [AdminApi\ApplicationController::class, 'store'])->name('applications.store');
+
+    Route::prefix('applications/{application}')
+        ->name('applications.')
+        ->scopeBindings()
+        ->group(function () {
+            Route::get('/', [AdminApi\ApplicationController::class, 'show'])->name('show');
+            Route::put('/', [AdminApi\ApplicationController::class, 'update'])->name('update');
+            Route::delete('/', [AdminApi\ApplicationController::class, 'destroy'])->name('destroy');
+
+            // Asset dan branding
+            Route::get('assets', [AdminApi\AssetController::class, 'index'])->name('assets.index');
+            Route::post('assets', [AdminApi\AssetController::class, 'store'])->name('assets.store');
+            Route::delete('assets/{asset}', [AdminApi\AssetController::class, 'destroy'])->name('assets.destroy');
+            Route::post('branding', [AdminApi\AssetController::class, 'assignBranding'])->name('branding.assign');
+            Route::delete('branding/{branding}', [AdminApi\AssetController::class, 'removeBranding'])->name('branding.remove');
+            Route::delete('icon', [AdminApi\AssetController::class, 'clearIcon'])->name('icon.clear');
+
+            // Tema
+            Route::get('themes', [AdminApi\ThemeController::class, 'index'])->name('themes.index');
+            Route::post('themes', [AdminApi\ThemeController::class, 'store'])->name('themes.store');
+            Route::get('themes/{theme}', [AdminApi\ThemeController::class, 'show'])->name('themes.show');
+            Route::put('themes/{theme}', [AdminApi\ThemeController::class, 'update'])->name('themes.update');
+            Route::delete('themes/{theme}', [AdminApi\ThemeController::class, 'destroy'])->name('themes.destroy');
+            Route::post('themes/{theme}/freeze', [AdminApi\ThemeController::class, 'freeze'])->name('themes.freeze');
+            Route::post('themes/{theme}/discard', [AdminApi\ThemeController::class, 'discard'])->name('themes.discard');
+            Route::post('themes/{theme}/default', [AdminApi\ThemeController::class, 'makeDefault'])->name('themes.default');
+            Route::post('themes/{theme}/versions/{version}/restore', [AdminApi\ThemeController::class, 'restore'])->name('themes.restore');
+
+            // Navigasi  (nama parameter {navigationMenu} wajib persis begini untuk scopeBindings)
+            Route::get('navigation', [AdminApi\NavigationController::class, 'index'])->name('navigation.index');
+            Route::post('navigation', [AdminApi\NavigationController::class, 'store'])->name('navigation.store');
+            Route::get('navigation/{navigationMenu}', [AdminApi\NavigationController::class, 'show'])->name('navigation.show');
+            Route::put('navigation/{navigationMenu}', [AdminApi\NavigationController::class, 'update'])->name('navigation.update');
+            Route::delete('navigation/{navigationMenu}', [AdminApi\NavigationController::class, 'destroy'])->name('navigation.destroy');
+
+            // Data Source  (nama parameter {dataSource} wajib persis begini)
+            Route::get('data-sources', [AdminApi\DataSourceController::class, 'index'])->name('data-sources.index');
+            Route::post('data-sources', [AdminApi\DataSourceController::class, 'store'])->name('data-sources.store');
+            Route::get('data-sources/{dataSource}', [AdminApi\DataSourceController::class, 'show'])->name('data-sources.show');
+            Route::put('data-sources/{dataSource}', [AdminApi\DataSourceController::class, 'update'])->name('data-sources.update');
+            Route::delete('data-sources/{dataSource}', [AdminApi\DataSourceController::class, 'destroy'])->name('data-sources.destroy');
+
+            // Template: rute ber-scoped hanya menemukan template MILIK aplikasi ini.
+            Route::get('templates', [AdminApi\TemplateController::class, 'index'])->name('templates.index');
+            Route::post('templates', [AdminApi\TemplateController::class, 'store'])->name('templates.store');
+            Route::put('templates/{template}', [AdminApi\TemplateController::class, 'update'])->name('templates.update');
+            Route::delete('templates/{template}', [AdminApi\TemplateController::class, 'destroy'])->name('templates.destroy');
+            Route::post('templates/{template}/toggle', [AdminApi\TemplateController::class, 'toggle'])->name('templates.toggle');
+            Route::post('templates/{template}/freeze', [AdminApi\TemplateController::class, 'freeze'])->name('templates.freeze');
+            Route::post('templates/{template}/discard', [AdminApi\TemplateController::class, 'discard'])->name('templates.discard');
+            Route::post('templates/{template}/versions/{version}/restore', [AdminApi\TemplateController::class, 'restore'])->name('templates.restore');
+
+            // Template: rute yang boleh menyentuh template sistem (akses diperiksa di controller)
+            Route::get('templates/{template}', [AdminApi\TemplateController::class, 'show'])->withoutScopedBindings()->name('templates.show');
+            Route::post('templates/{template}/duplicate', [AdminApi\TemplateController::class, 'duplicate'])->withoutScopedBindings()->name('templates.duplicate');
+            Route::post('templates/{template}/use', [AdminApi\TemplateController::class, 'activate'])->withoutScopedBindings()->name('templates.use');
+
+            // Layout  ("sources" harus didaftarkan sebelum {layout})
+            Route::get('layouts/sources', [AdminApi\LayoutController::class, 'sources'])->name('layouts.sources');
+            Route::get('layouts', [AdminApi\LayoutController::class, 'index'])->name('layouts.index');
+            Route::post('layouts', [AdminApi\LayoutController::class, 'store'])->name('layouts.store');
+            Route::get('layouts/{layout}', [AdminApi\LayoutController::class, 'show'])->name('layouts.show');
+            Route::post('layouts/{layout}/save', [AdminApi\LayoutController::class, 'save'])->name('layouts.save');
+            Route::post('layouts/{layout}/duplicate', [AdminApi\LayoutController::class, 'duplicate'])->name('layouts.duplicate');
+            Route::post('layouts/{layout}/toggle', [AdminApi\LayoutController::class, 'toggle'])->name('layouts.toggle');
+            Route::post('layouts/{layout}/freeze', [AdminApi\LayoutController::class, 'freeze'])->name('layouts.freeze');
+            Route::post('layouts/{layout}/discard', [AdminApi\LayoutController::class, 'discard'])->name('layouts.discard');
+            Route::post('layouts/{layout}/versions/{version}/restore', [AdminApi\LayoutController::class, 'restore'])->name('layouts.restore');
+            Route::delete('layouts/{layout}', [AdminApi\LayoutController::class, 'destroy'])->name('layouts.destroy');
+
+            // Publikasi  ({platform} hanya mobile atau web; {publication} wajib persis begini)
+            Route::get('publications', [AdminApi\PublicationController::class, 'index'])->name('publications.index');
+                Route::get('publications/{platform}/preview', [AdminApi\PublicationController::class, 'preview'])
+                    ->where('platform', 'mobile|web')->name('publications.preview');
+                Route::post('publications/{platform}/publish', [AdminApi\PublicationController::class, 'publish'])
+                    ->where('platform', 'mobile|web')->name('publications.publish');
+                Route::get('publications/{publication}', [AdminApi\PublicationController::class, 'show'])->name('publications.show');
+                Route::post('publications/{publication}/rollback', [AdminApi\PublicationController::class, 'rollback'])->name('publications.rollback');
+            });
+    });
+
+// ============================================================
+// 5. MODUL LAIN  - satu file per modul di folder routes/api/
+//    (catalog.php, learning.php, transaction.php, ...)
+//    File baru di folder itu otomatis terdaftar.
+// ============================================================
+
+foreach (glob(__DIR__ . '/api/*.php') ?: [] as $routeFile) {
+    require $routeFile;
+}

@@ -15,42 +15,41 @@ class CourseController extends Controller
 {
     public function index(Request $request)
     {
+        $search = trim((string) $request->search);
+
         $courses = Course::with(['category', 'level'])
             ->where('status', 'active')
             ->withCount(['enrollments' => fn($q) => $q->where('have_access', true)])
             ->withAvg('reviews', 'rating')
+            // Dikelompokkan dalam where(...) agar orWhere tidak membuka kursus draft/inactive.
             ->when(
-                $request->search,
-                fn($q) =>
-                $q->where('title', 'like', "%{$request->search}%")
-                    ->orWhere('description', 'like', "%{$request->search}%")
+                $search !== '',
+                fn($q) => $q->where(function ($w) use ($search) {
+                    $w->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                })
             )
             ->when(
                 $request->category,
-                fn($q) =>
-                $q->whereHas('category', fn($q) => $q->where('slug', $request->category))
+                fn($q) => $q->whereHas('category', fn($q) => $q->where('slug', $request->category))
             )
             ->when(
                 $request->level,
-                fn($q) =>
-                $q->whereHas('level', fn($q) => $q->where('slug', $request->level))
+                fn($q) => $q->whereHas('level', fn($q) => $q->where('slug', $request->level))
             )
             ->when(
                 $request->tag,
-                fn($q) =>
-                $q->whereHas('tags', fn($q) => $q->where('slug', $request->tag))
+                fn($q) => $q->whereHas('tags', fn($q) => $q->where('slug', $request->tag))
             )
             ->when(
                 $request->sort === 'popular',
-                fn($q) =>
-                $q->orderByDesc('enrollments_count')
+                fn($q) => $q->orderByDesc('enrollments_count')
             )
             ->when(
                 $request->sort === 'rating',
-                fn($q) =>
-                $q->orderByDesc('reviews_avg_rating')
+                fn($q) => $q->orderByDesc('reviews_avg_rating')
             )
-            ->when(!$request->sort, fn($q) => $q->latest())
+            ->when(! $request->sort, fn($q) => $q->latest())
             ->paginate(12)
             ->withQueryString();
 
@@ -102,8 +101,8 @@ class CourseController extends Controller
             ->limit(4)
             ->get();
 
-        // Total lesson & durasi
-        $totalLessons  = $course->chapters->flatMap->lessons->count();
+        // Total lesson & lesson pratinjau
+        $totalLessons   = $course->chapters->flatMap->lessons->count();
         $previewLessons = $course->chapters->flatMap->lessons->where('is_preview', true);
 
         return view('frontend.courses.show', compact(

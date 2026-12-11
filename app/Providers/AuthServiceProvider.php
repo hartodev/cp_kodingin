@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-// use Illuminate\Support\Facades\Gate;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -16,11 +16,18 @@ class AuthServiceProvider extends ServiceProvider
         //
     ];
 
-    /**
-     * Register any authentication / authorization services.
-     */
     public function boot(): void
     {
-        //
+        // Proyek ini tidak punya rute bernama "password.reset" (yang ada auth.password.reset
+        // dan admin.password.reset), sehingga email reset bawaan Laravel akan galat.
+        // Link di email diarahkan ke halaman reset yang sesuai role.
+        ResetPassword::createUrlUsing(function ($user, string $token) {
+            $route = $user->role === 'admin' ? 'admin.password.reset' : 'auth.password.reset';
+
+            return route($route, [
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ]);
+        });
     }
 }

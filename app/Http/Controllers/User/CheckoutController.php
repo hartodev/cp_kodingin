@@ -8,21 +8,23 @@ use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Setting;
+use App\Support\UniqueRetry;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class CheckoutController extends Controller
 {
     // GET /dashboard/checkout/{order}
     public function show(Order $order)
     {
-        if ($order->user_id !== auth()->id()) {
+        if ((int) $order->user_id !== (int) auth()->id()) {
             abort(403);
         }
 
         $order->load(['items.course', 'youtubeVerification']);
 
-        $youtubeSetting = \App\Models\Setting::get('youtube_channel_url');
+        $youtubeSetting = Setting::get('youtube_channel_url');
 
         return view('user.checkout', compact('order', 'youtubeSetting'));
     }
@@ -46,24 +48,27 @@ class CheckoutController extends Controller
             }
         }
 
-        // Buat order
-        $order = Order::create([
-            'invoice_id' => Order::generateInvoiceId(),
-            'user_id'    => $user->id,
-            'status'     => 'pending',
-        ]);
-
-        // Buat order items dari cart
-        foreach ($carts as $cart) {
-            OrderItem::create([
-                'order_id'     => $order->id,
-                'course_id'    => $cart->course_id,
-                'course_title' => $cart->course->title,
+        // Order + item + kosongkan cart dalam satu transaksi.
+        // Bila nomor invoice bentrok (checkout bersamaan), transaksi diulang dengan nomor baru.
+        $order = UniqueRetry::run(fn() => DB::transaction(function () use ($user, $carts) {
+            $order = Order::create([
+                'invoice_id' => Order::generateInvoiceId(),
+                'user_id'    => $user->id,
+                'status'     => 'pending',
             ]);
-        }
 
-        // Kosongkan cart
-        Cart::where('user_id', $user->id)->delete();
+            foreach ($carts as $cart) {
+                OrderItem::create([
+                    'order_id'     => $order->id,
+                    'course_id'    => $cart->course_id,
+                    'course_title' => $cart->course->title,
+                ]);
+            }
+
+            Cart::where('user_id', $user->id)->delete();
+
+            return $order;
+        }));
 
         return redirect()->route('user.checkout.show', $order)
             ->with('success', 'Order berhasil dibuat! Silakan lanjutkan verifikasi subscribe YouTube.');

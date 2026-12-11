@@ -1,0 +1,8 @@
+﻿===== config =====
+{"status":false,"message":"Konfigurasi belum tersedia untuk aplikasi dan platform ini.","data":null}
+
+===== layouts/home =====
+{"status":false,"message":"Konfigurasi belum tersedia untuk aplikasi dan platform ini.","data":null}
+
+===== login =====
+{"status":false,"message":"Email atau password salah.","data":null}

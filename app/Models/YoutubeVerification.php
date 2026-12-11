@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CastsFromMethod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class YoutubeVerification extends Model
 {
-    use HasFactory;
+    use HasFactory, CastsFromMethod;
 
     protected $guarded = [];
 
@@ -20,94 +22,103 @@ class YoutubeVerification extends Model
         ];
     }
 
-    // ── Relasi ke user yang mengajukan verifikasi ─────────────────
+    // -- Relasi ke user yang mengajukan verifikasi -----------------
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    // ── Relasi ke order ───────────────────────────────────────────
+    // -- Relasi ke order -------------------------------------------
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
-    // ── Relasi ke admin yang memverifikasi ────────────────────────
+    // -- Relasi ke admin yang memverifikasi ------------------------
     public function verifiedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
 
-    // ── Scope: menunggu verifikasi ────────────────────────────────
+    // -- Scope: menunggu verifikasi --------------------------------
     public function scopePending($query)
     {
         return $query->where('status', 'pending');
     }
 
-    // ── Scope: sudah diapprove ────────────────────────────────────
+    // -- Scope: sudah diapprove ------------------------------------
     public function scopeApproved($query)
     {
         return $query->where('status', 'approved');
     }
 
-    // ── Scope: ditolak ────────────────────────────────────────────
+    // -- Scope: ditolak --------------------------------------------
     public function scopeRejected($query)
     {
         return $query->where('status', 'rejected');
     }
 
-    // ── Helper: approve verifikasi ────────────────────────────────
+    /**
+     * Approve verifikasi: order jadi verified, enrollment dibuat, notifikasi dikirim.
+     * Semua dalam satu transaksi agar tidak setengah jadi bila ada galat.
+     */
     public function approve(int $adminId, ?string $note = null): void
     {
-        $this->update([
-            'status'      => 'approved',
-            'admin_note'  => $note,
-            'verified_by' => $adminId,
-            'verified_at' => now(),
-        ]);
+        DB::transaction(function () use ($adminId, $note) {
+            $this->update([
+                'status'      => 'approved',
+                'admin_note'  => $note,
+                'verified_by' => $adminId,
+                'verified_at' => now(),
+            ]);
 
-        // Update status order jadi verified
-        $this->order->update([
-            'status'      => 'verified',
-            'verified_at' => now(),
-        ]);
+            $this->order->update([
+                'status'      => 'verified',
+                'verified_at' => now(),
+            ]);
 
-        // Buat enrollment otomatis untuk semua kursus dalam order
-        foreach ($this->order->items as $item) {
-            Enrollment::firstOrCreate(
-                ['user_id' => $this->user_id, 'course_id' => $item->course_id],
-                ['order_id' => $this->order_id, 'have_access' => true, 'enrolled_at' => now()]
-            );
-        }
+            foreach ($this->order->items as $item) {
+                $enrollment = Enrollment::firstOrCreate(
+                    ['user_id' => $this->user_id, 'course_id' => $item->course_id],
+                    ['order_id' => $this->order_id, 'have_access' => true, 'enrolled_at' => now()]
+                );
 
-        // Kirim notifikasi ke user
-        Notification::create([
-            'user_id' => $this->user_id,
-            'title'   => 'Verifikasi Subscribe Disetujui!',
-            'message' => 'Selamat! Akses kursus kamu sudah dibuka. Selamat belajar!',
-            'url'     => '/dashboard/my-courses',
-        ]);
+                // Enrollment lama yang aksesnya dicabut dibuka kembali.
+                if (! $enrollment->have_access) {
+                    $enrollment->update(['have_access' => true, 'enrolled_at' => now()]);
+                }
+            }
+
+            Notification::create([
+                'user_id' => $this->user_id,
+                'title'   => 'Verifikasi Subscribe Disetujui!',
+                'message' => 'Selamat! Akses kursus kamu sudah dibuka. Selamat belajar!',
+                'url'     => '/dashboard/my-courses',
+            ]);
+        });
     }
 
-    // ── Helper: reject verifikasi ─────────────────────────────────
+    /**
+     * Tolak verifikasi: order jadi failed, notifikasi menuju halaman checkout order.
+     */
     public function reject(int $adminId, ?string $note = null): void
     {
-        $this->update([
-            'status'      => 'rejected',
-            'admin_note'  => $note,
-            'verified_by' => $adminId,
-            'verified_at' => now(),
-        ]);
+        DB::transaction(function () use ($adminId, $note) {
+            $this->update([
+                'status'      => 'rejected',
+                'admin_note'  => $note,
+                'verified_by' => $adminId,
+                'verified_at' => now(),
+            ]);
 
-        // Update status order jadi failed
-        $this->order->update(['status' => 'failed']);
+            $this->order->update(['status' => 'failed']);
 
-        // Kirim notifikasi ke user
-        Notification::create([
-            'user_id' => $this->user_id,
-            'title'   => 'Verifikasi Subscribe Ditolak',
-            'message' => $note ?? 'Verifikasi subscribe kamu ditolak. Pastikan kamu sudah subscribe channel YouTube kami.',
-            'url'     => '/checkout/' . $this->order_id,
-        ]);
+            Notification::create([
+                'user_id' => $this->user_id,
+                'title'   => 'Verifikasi Subscribe Ditolak',
+                'message' => $note ?? 'Verifikasi subscribe kamu ditolak. Pastikan kamu sudah subscribe channel YouTube kami.',
+                'url'     => '/dashboard/checkout/' . $this->order_id,
+            ]);
+        });
     }
 }

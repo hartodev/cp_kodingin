@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DiscussionReply extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\CastsFromMethod;
 
 
     protected $guarded = [];

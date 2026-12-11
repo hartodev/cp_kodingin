@@ -2,11 +2,9 @@
 
 namespace App\Http\Middleware;
 
-// php artisan make:middleware RoleMiddleware
-
+use App\Support\ApiEnvelope;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
@@ -16,33 +14,28 @@ class RoleMiddleware
      *   Web : Route::middleware(['auth', 'role:admin'])->group(...)
      *   API : Route::middleware(['auth:sanctum', 'role:admin'])->group(...)
      *
-     * Role yang tersedia (sesuai kolom role di tabel users):
-     *   'admin' → owner / admin
-     *   'user'  → user biasa
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * Role yang tersedia (kolom role di tabel users): 'admin', 'user'.
+     * Boleh lebih dari satu: role:admin,user
      */
-    public function handle(Request $request, Closure $next, $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // ── 1. BELUM LOGIN ─────────────────────────────────────────
-        if (! Auth::check()) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Unauthenticated. Silakan login terlebih dahulu.',
-                ], 401);
+        $user = $request->user();
+        $json = $request->is('api/*') || $request->expectsJson();
+
+        // 1. Belum login
+        if ($user === null) {
+            if ($json) {
+                return ApiEnvelope::json(false, 'Silakan login terlebih dahulu.', null, 401);
             }
 
-            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+            return redirect()->route($request->is('admin', 'admin/*') ? 'admin.login' : 'auth.login')
+                ->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // ── 2. CEK ROLE dari kolom database ───────────────────────
-        if (Auth::user()->role !== $role) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Forbidden. Kamu tidak memiliki akses ke halaman ini.',
-                ], 403);
+        // 2. Role tidak sesuai
+        if (! in_array($user->role, $roles, true)) {
+            if ($json) {
+                return ApiEnvelope::json(false, 'Kamu tidak memiliki akses ke halaman ini.', null, 403);
             }
 
             abort(403, 'Akses ditolak.');

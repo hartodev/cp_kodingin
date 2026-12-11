@@ -1,41 +1,71 @@
+@php
+    // Halaman modul Dynamic Platform memakai panel terang di dalam tema admin.
+    $dp = request()->routeIs('admin.applications.*', 'admin.components.*');
+
+    // Header membaca section 'page_title'. Jika view tidak mengisinya, pakai 'title'.
+    if (! $__env->hasSection('page_title')) {
+        $__env->inject('page_title', trim($__env->yieldContent('title', 'Dashboard')));
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin') - Dynamic Platform</title>
-    <style>
-        :root { --primary:#1f3864; --bg:#f8f9fa; --border:#dee2e6; }
-        * { box-sizing:border-box; }
-        body { margin:0; font-family:Arial,sans-serif; background:var(--bg); color:#212529; font-size:14px; }
-        header { background:var(--primary); color:#fff; padding:14px 24px; font-weight:bold; }
-        main { max-width:1100px; margin:24px auto; padding:0 16px; }
-        .card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:20px; }
-        h1 { margin:0 0 16px; font-size:20px; }
-        table { width:100%; border-collapse:collapse; }
-        th, td { text-align:left; padding:10px; border-bottom:1px solid var(--border); }
-        th { background:#f1f3f5; }
-        .btn { display:inline-block; padding:8px 14px; border-radius:8px; border:0; cursor:pointer; text-decoration:none; font-size:14px; color:#fff; background:var(--primary); }
-        .btn-gray { background:#6c757d; } .btn-red { background:#c92a2a; } .btn-sm { padding:5px 10px; font-size:13px; }
-        .badge { padding:3px 8px; border-radius:20px; font-size:12px; }
-        .badge-active { background:#d3f9d8; color:#2b8a3e; } .badge-inactive { background:#e9ecef; color:#495057; }
-        .alert { padding:10px 14px; border-radius:8px; margin-bottom:16px; }
-        .alert-success { background:#d3f9d8; color:#2b8a3e; } .alert-error { background:#ffe3e3; color:#c92a2a; }
-        .toolbar { display:flex; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
-        .form-row { margin-bottom:14px; } label { display:block; font-weight:bold; margin-bottom:4px; }
-        input[type=text], textarea, select { width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:8px; font:inherit; }
-        input[readonly] { background:#f1f3f5; } .hint { color:#868e96; font-size:12px; margin-top:3px; }
-        .err { color:#c92a2a; font-size:12px; margin-top:3px; } .inline { display:inline; }
-    </style>
+    <title>@yield('title', 'Admin') - KodinginYuk Admin</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ asset('backend/assets/css/admin.css') }}">
+
+    @if ($dp)
+        <link rel="stylesheet" href="{{ asset('backend/assets/css/dynamic-platform.css') }}">
+    @endif
+
+    @yield('styles')
+    @stack('styles')
 </head>
 <body>
-    <header>Dynamic Platform Admin</header>
-    <main>
-        @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
-        @yield('content')
-    </main>
+    <div class="app-container">
+
+        @include('admin.layouts.sidebar')
+
+        <div class="main-wrapper" id="mainWrapper">
+
+            @include('admin.layouts.header')
+
+            <div class="main-content">
+
+                @if ($dp)
+                    {{-- Halaman Dynamic Platform menampilkan pesan error, info, dan validasi sendiri. --}}
+                    @if (session('success'))
+                        <div class="alert alert-success"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
+                    @endif
+                    @if (session('warning'))
+                        <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> {{ session('warning') }}</div>
+                    @endif
+
+                    <div class="dp-scope">
+                        @yield('content')
+                    </div>
+                @else
+                    @include('admin.layouts.alert')
+
+                    @yield('content')
+                @endif
+
+            </div>
+
+            @include('admin.layouts.footer')
+
+        </div>
+    </div>
+
+    <script src="{{ asset('backend/assets/js/admin.js') }}"></script>
+    @yield('scripts')
+    @stack('scripts')
 </body>
 </html>

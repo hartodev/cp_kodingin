@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class CourseChapter extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\CastsFromMethod;
 
     protected $guarded = [];
 

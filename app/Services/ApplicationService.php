@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 
 class ApplicationService
 {
+    public function __construct(private readonly PublicConfigService $publicConfig) {}
+
     /**
      * Buat aplikasi + 2 baris konfigurasi platform (mobile, web) dalam satu transaksi.
      */
@@ -28,6 +30,9 @@ class ApplicationService
     {
         $application->update($data);
 
+        // Status aktif/nonaktif memengaruhi Public API: buang cache pointer kedua platform.
+        $this->publicConfig->forget($application->key);
+
         return $application;
     }
 
@@ -37,5 +42,7 @@ class ApplicationService
     public function delete(Application $application): void
     {
         $application->delete();
+
+        $this->publicConfig->forget($application->key);
     }
 }

@@ -7,7 +7,9 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseLesson;
+use App\Models\DiscussionThread;
 use App\Models\LessonProgress;
+use App\Support\CourseProgress;
 use Illuminate\Http\Request;
 
 class LearnController extends Controller
@@ -16,18 +18,15 @@ class LearnController extends Controller
     // Redirect ke lesson pertama yang belum selesai
     public function index(Course $course)
     {
-        $course->load([
-            'chapters' => fn($q) => $q->where('status', true)->orderBy('order'),
-            'chapters.lessons' => fn($q) => $q->where('status', true)->orderBy('order'),
-        ]);
+        $this->loadActiveLessons($course);
 
-        // Ambil semua progress user untuk kursus ini
+        $allLessons = $course->chapters->flatMap->lessons;
+
         $progress = LessonProgress::where('user_id', auth()->id())
             ->where('course_id', $course->id)
+            ->whereIn('lesson_id', $allLessons->pluck('id'))
             ->pluck('is_completed', 'lesson_id');
 
-        // Cari lesson pertama yang belum selesai
-        $allLessons = $course->chapters->flatMap->lessons;
         $firstLesson = $allLessons->first(fn($l) => ! ($progress[$l->id] ?? false))
             ?? $allLessons->first();
 
@@ -42,20 +41,19 @@ class LearnController extends Controller
     // GET /dashboard/learn/{course}/{lesson}
     public function show(Course $course, CourseLesson $lesson)
     {
-        // Pastikan lesson milik kursus ini
-        if ($lesson->course_id !== $course->id) {
+        // Lesson harus milik kursus ini
+        if ((int) $lesson->course_id !== (int) $course->id) {
             abort(404);
         }
 
-        $course->load([
-            'chapters' => fn($q) => $q->where('status', true)->orderBy('order'),
-            'chapters.lessons' => fn($q) => $q->where('status', true)->orderBy('order'),
-        ]);
+        $this->loadActiveLessons($course);
 
-        // Progress semua lesson
-        $progress = LessonProgress::where('user_id', auth()->id())
-            ->where('course_id', $course->id)
-            ->pluck('is_completed', 'lesson_id');
+        $allLessons = $course->chapters->flatMap->lessons->values();
+
+        // Lesson nonaktif / di chapter nonaktif tidak bisa dibuka (kecuali admin untuk pratinjau)
+        if (auth()->user()->role !== 'admin' && ! $allLessons->contains('id', $lesson->id)) {
+            abort(404);
+        }
 
         // Tandai lesson ini sudah dibuka (buat record progress jika belum ada)
         LessonProgress::firstOrCreate([
@@ -64,19 +62,24 @@ class LearnController extends Controller
             'lesson_id' => $lesson->id,
         ]);
 
+        // Progress hanya untuk lesson aktif
+        $progress = LessonProgress::where('user_id', auth()->id())
+            ->where('course_id', $course->id)
+            ->whereIn('lesson_id', $allLessons->pluck('id'))
+            ->pluck('is_completed', 'lesson_id');
+
         // Navigasi prev/next lesson
-        $allLessons = $course->chapters->flatMap->lessons->values();
         $currentIdx = $allLessons->search(fn($l) => $l->id === $lesson->id);
-        $prevLesson = $currentIdx > 0 ? $allLessons[$currentIdx - 1] : null;
-        $nextLesson = $currentIdx < $allLessons->count() - 1 ? $allLessons[$currentIdx + 1] : null;
+        $prevLesson = $currentIdx !== false && $currentIdx > 0 ? $allLessons[$currentIdx - 1] : null;
+        $nextLesson = $currentIdx !== false && $currentIdx < $allLessons->count() - 1 ? $allLessons[$currentIdx + 1] : null;
 
         // Cek apakah sudah bisa dapat sertifikat
         $totalLessons     = $allLessons->count();
-        $completedLessons = collect($progress)->filter()->count();
+        $completedLessons = min(collect($progress)->filter()->count(), $totalLessons);
         $canGetCert       = $totalLessons > 0 && $completedLessons >= $totalLessons;
 
         // Diskusi lesson ini
-        $discussions = \App\Models\DiscussionThread::with(['user', 'replies.user'])
+        $discussions = DiscussionThread::with(['user', 'replies.user'])
             ->where('course_id', $course->id)
             ->where('lesson_id', $lesson->id)
             ->withCount('replies')
@@ -103,6 +106,14 @@ class LearnController extends Controller
             'watched_seconds' => 'nullable|integer|min:0',
         ]);
 
+        if ((int) $lesson->course_id !== (int) $course->id || ! CourseProgress::isActiveLesson($course, $lesson)) {
+            return response()->json([
+                'status'  => false,
+                'success' => false,
+                'message' => 'Materi tidak ditemukan di kursus ini.',
+            ], 404);
+        }
+
         $lessonProgress = LessonProgress::firstOrCreate([
             'user_id'   => auth()->id(),
             'course_id' => $course->id,
@@ -114,26 +125,24 @@ class LearnController extends Controller
             'watched_seconds' => $request->watched_seconds ?? $lessonProgress->watched_seconds,
         ]);
 
-        // Hitung total progress
-        $totalLessons = $course->chapters()
-            ->where('status', true)
-            ->with(['lessons' => fn($q) => $q->where('status', true)])
-            ->get()
-            ->flatMap->lessons
-            ->count();
+        $summary = CourseProgress::summary((int) auth()->id(), $course);
 
-        $completedCount = LessonProgress::where('user_id', auth()->id())
-            ->where('course_id', $course->id)
-            ->where('is_completed', true)
-            ->count();
-
-        $percentage = $totalLessons > 0 ? round(($completedCount / $totalLessons) * 100) : 0;
-
+        // "success" tetap dikirim untuk JavaScript halaman web yang sudah ada.
         return response()->json([
+            'status'     => true,
             'success'    => true,
-            'percentage' => $percentage,
-            'completed'  => $completedCount,
-            'total'      => $totalLessons,
+            'percentage' => $summary['percentage'],
+            'completed'  => $summary['completed'],
+            'total'      => $summary['total'],
+        ]);
+    }
+
+    /** Muat chapter aktif dan lesson aktif, terurut. */
+    private function loadActiveLessons(Course $course): void
+    {
+        $course->load([
+            'chapters' => fn($q) => $q->where('status', true)->orderBy('order'),
+            'chapters.lessons' => fn($q) => $q->where('status', true)->orderBy('order'),
         ]);
     }
 }
