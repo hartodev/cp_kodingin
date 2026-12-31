@@ -10,7 +10,7 @@
         'academy' => ['cta' => 'Lihat kursus', 'url' => url('/courses'), 'points' => ['Kursus pemrograman dan desain', 'Akses lewat subscribe YouTube atau QRIS', 'Sertifikat kelulusan']],
         'pay' => ['cta' => 'Beli sekarang', 'url' => url('/pay'), 'points' => ['Pulsa, paket data, token listrik', 'Bayar tagihan PLN, BPJS, PDAM', 'Pembayaran QRIS']],
         'tech' => ['cta' => 'Ajukan proyek', 'url' => url('/tech'), 'points' => ['Pembuatan aplikasi web dan mobile', 'Penawaran dan invoice resmi', 'Pantau progres proyek']],
-        'digital' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Template dan source code', 'E-book dan aset desain', 'Unduh langsung setelah bayar']],
+        'digital' => ['cta' => 'Lihat produk', 'url' => url('/digital'), 'points' => ['Template dan source code', 'E-book dan aset desain', 'Unduh langsung setelah bayar']],
         'market' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Marketplace aplikasi siap pakai', 'Banyak seller terverifikasi', 'Transaksi aman']],
     ];
     $steps = [

@@ -36,6 +36,12 @@ Route::get('/hapus-akun', [\App\Http\Controllers\Frontend\LegalController::class
 // Rinova Pay (W5.2): pintu masuk publik -> halaman beli di dashboard (login).
 Route::get('/pay', [\App\Http\Controllers\User\PpobController::class, 'home'])->name('pay.home');
 
+// Rinova Digital (W7.1): katalog publik + link unduh sementara (bertanda tangan).
+Route::get('/digital', [\App\Http\Controllers\Frontend\DigitalController::class, 'index'])->name('digital.index');
+Route::get('/digital/download/{order}', \App\Http\Controllers\Frontend\DigitalDownloadController::class)
+    ->whereNumber('order')->middleware(['signed', 'throttle:20,1'])->name('digital.download.signed');
+Route::get('/digital/{product}', [\App\Http\Controllers\Frontend\DigitalController::class, 'show'])->name('digital.show');
+
 // Rinova Tech (W6.1): layanan + konsultasi, dan penawaran untuk klien (link rahasia).
 Route::get('/tech', [\App\Http\Controllers\Frontend\TechController::class, 'index'])->name('tech.index');
 Route::post('/tech', [\App\Http\Controllers\Frontend\TechController::class, 'store'])->middleware('throttle:5,1')->name('tech.store');
@@ -104,6 +110,11 @@ Route::middleware(['auth', 'role:user'])
     // Verifikasi YouTube
     Route::post('/verification/{order}/submit', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'submit'])->name('verification.submit');
     Route::get('/verification/{order}/status', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'status'])->name('verification.status');
+
+    // Rinova Digital (W7.1)
+    Route::get('/digital', [\App\Http\Controllers\User\DigitalController::class, 'index'])->name('digital.index');
+    Route::post('/digital/{product}/buy', [\App\Http\Controllers\User\DigitalController::class, 'buy'])->middleware('throttle:10,1')->name('digital.buy');
+    Route::get('/digital/orders/{order}/download', [\App\Http\Controllers\User\DigitalController::class, 'download'])->whereNumber('order')->middleware('throttle:20,1')->name('digital.download');
 
     // Rinova Tech untuk klien (W6.2)
     Route::get('/tech', [\App\Http\Controllers\User\TechController::class, 'index'])->name('tech.index');
@@ -343,6 +354,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:keuangan.kelola')->group(function () {
             Route::post('payments/test', [\App\Http\Controllers\Admin\PaymentController::class, 'test'])->middleware('throttle:10,1')->name('payments.test');
             Route::post('payments/{payment}/check', [\App\Http\Controllers\Admin\PaymentController::class, 'check'])->whereNumber('payment')->middleware('throttle:20,1')->name('payments.check');
+        });
+
+        // -- Rinova Digital (W7.1): izin digital.kelola ----------------------
+        Route::middleware('permission:digital.kelola')->prefix('digital')->name('digital.')->group(function () {
+            Route::get('products', [\App\Http\Controllers\Admin\DigitalProductController::class, 'index'])->name('products.index');
+            Route::get('products/create', [\App\Http\Controllers\Admin\DigitalProductController::class, 'create'])->name('products.create');
+            Route::post('products', [\App\Http\Controllers\Admin\DigitalProductController::class, 'store'])->name('products.store');
+            Route::get('products/{product}/edit', [\App\Http\Controllers\Admin\DigitalProductController::class, 'edit'])->name('products.edit');
+            Route::put('products/{product}', [\App\Http\Controllers\Admin\DigitalProductController::class, 'update'])->name('products.update');
+            Route::get('orders', [\App\Http\Controllers\Admin\DigitalProductController::class, 'orders'])->name('orders.index');
         });
 
         // -- Rinova Tech (W6.1): izin tech.kelola --------------------------

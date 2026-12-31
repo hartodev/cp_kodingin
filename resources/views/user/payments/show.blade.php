@@ -20,6 +20,9 @@
             ])
 
             <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:1.5rem;">
+                @if ($payment->purpose === 'digital' && $payment->isPaid())
+                    <a href="{{ route('user.digital.index') }}" class="btn-primary"><i class="fas fa-download"></i> Unduh produk</a>
+                @endif
                 @if ($payment->purpose === 'tech_invoice' && $payment->payable_id)
                     <a href="{{ route('user.tech.invoice', $payment->payable_id) }}" class="btn-primary"><i class="fas fa-file-invoice"></i> Lihat invoice</a>
                 @endif

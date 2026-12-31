@@ -77,6 +77,12 @@
                     <i class="fas fa-laptop-code nav-icon"></i> Proyek Saya
                 </a>
             @endif
+            @if (\App\Support\Rinova::lineEnabled('digital'))
+                <a href="{{ route('user.digital.index') }}"
+                    class="nav-item {{ str_starts_with((string) $currentRoute, 'user.digital.') ? 'active' : '' }}">
+                    <i class="fas fa-box-open nav-icon"></i> Produk Digital
+                </a>
+            @endif
             <a href="{{ route('user.payments.index') }}"
                 class="nav-item {{ str_starts_with((string) $currentRoute, 'user.payments.') ? 'active' : '' }}">
                 <i class="fas fa-receipt nav-icon"></i> Pembayaran

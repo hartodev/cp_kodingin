@@ -45,6 +45,10 @@ final class AdminMenu
                 ['label' => 'Penawaran', 'icon' => 'fas fa-file-invoice', 'route' => 'admin.tech.quotations.index', 'active' => 'admin.tech.quotations.*', 'can' => 'tech.kelola'],
                 ['label' => 'Proyek', 'icon' => 'fas fa-tasks', 'route' => 'admin.tech.projects.index', 'active' => 'admin.tech.projects.*', 'can' => 'tech.kelola'],
             ]],
+            ['title' => 'Rinova Digital', 'items' => [
+                ['label' => 'Produk Digital', 'icon' => 'fas fa-box-open', 'route' => 'admin.digital.products.index', 'active' => 'admin.digital.products.*', 'can' => 'digital.kelola'],
+                ['label' => 'Order Digital', 'icon' => 'fas fa-receipt', 'route' => 'admin.digital.orders.index', 'active' => 'admin.digital.orders.*', 'can' => 'digital.kelola'],
+            ]],
             ['title' => 'Rinova Pay', 'items' => [
                 ['label' => 'Produk PPOB', 'icon' => 'fas fa-mobile-alt', 'route' => 'admin.ppob.products.index', 'active' => 'admin.ppob.products.*', 'can' => 'pay.kelola'],
                 ['label' => 'Transaksi PPOB', 'icon' => 'fas fa-exchange-alt', 'route' => 'admin.ppob.transactions.index', 'active' => 'admin.ppob.transactions.*', 'can' => 'pay.kelola'],
