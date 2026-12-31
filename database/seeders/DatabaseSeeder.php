@@ -56,6 +56,11 @@ class DatabaseSeeder extends Seeder
 
         // 4. Dynamic Platform (aplikasi mobile) dari file JSON.
         $this->call(DynamicPlatformSeeder::class);
+
+        // 5. Contoh lengkap menu Aplikasi Mobile (W9.2): aplikasi "rinova-demo".
+        if ($this->shouldSeedDemo()) {
+            $this->call(RinovaMobileDemoSeeder::class);
+        }
     }
 
     private function shouldSeedDemo(): bool
