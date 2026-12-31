@@ -32,6 +32,9 @@ Route::post('/newsletter/subscribe', [\App\Http\Controllers\Frontend\NewsletterC
 Route::get('/syarat', [\App\Http\Controllers\Frontend\LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/privasi', [\App\Http\Controllers\Frontend\LegalController::class, 'privacy'])->name('legal.privacy');
 Route::get('/hapus-akun', [\App\Http\Controllers\Frontend\LegalController::class, 'deleteAccount'])->name('legal.delete-account');
+
+// Rinova Pay (W5.2): pintu masuk publik -> halaman beli di dashboard (login).
+Route::get('/pay', [\App\Http\Controllers\User\PpobController::class, 'home'])->name('pay.home');
 Route::redirect('/terms', '/syarat', 301);
 Route::redirect('/privacy', '/privasi', 301);
 Route::redirect('/privacy-policy', '/privasi', 301);
@@ -94,6 +97,13 @@ Route::middleware(['auth', 'role:user'])
     // Verifikasi YouTube
     Route::post('/verification/{order}/submit', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'submit'])->name('verification.submit');
     Route::get('/verification/{order}/status', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'status'])->name('verification.status');
+
+    // Rinova Pay (W5.2)
+    Route::get('/pay', [\App\Http\Controllers\User\PpobController::class, 'index'])->name('pay.index');
+    Route::post('/pay', [\App\Http\Controllers\User\PpobController::class, 'store'])->middleware('throttle:10,1')->name('pay.store');
+    Route::get('/pay/transactions', [\App\Http\Controllers\User\PpobController::class, 'transactions'])->name('pay.transactions');
+    Route::get('/pay/transactions/{transaction}', [\App\Http\Controllers\User\PpobController::class, 'show'])->whereNumber('transaction')->name('pay.show');
+    Route::get('/pay/transactions/{transaction}/status', [\App\Http\Controllers\User\PpobController::class, 'status'])->whereNumber('transaction')->middleware('throttle:30,1')->name('pay.status');
 
     // Pembayaran QRIS (W4.1)
     Route::get('/payments', [\App\Http\Controllers\User\PaymentController::class, 'index'])->name('payments.index');
@@ -329,6 +339,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('products/bulk', [\App\Http\Controllers\Admin\PpobProductController::class, 'bulk'])->name('products.bulk');
             Route::patch('products/{product}', [\App\Http\Controllers\Admin\PpobProductController::class, 'update'])->whereNumber('product')->name('products.update');
             Route::put('margins', [\App\Http\Controllers\Admin\PpobProductController::class, 'margins'])->name('margins');
+            Route::get('transactions', [\App\Http\Controllers\Admin\PpobTransactionController::class, 'index'])->name('transactions.index');
+            Route::get('transactions/{transaction}', [\App\Http\Controllers\Admin\PpobTransactionController::class, 'show'])->whereNumber('transaction')->name('transactions.show');
+            Route::post('transactions/{transaction}/check', [\App\Http\Controllers\Admin\PpobTransactionController::class, 'check'])->whereNumber('transaction')->middleware('throttle:20,1')->name('transactions.check');
+            Route::post('transactions/{transaction}/refund', [\App\Http\Controllers\Admin\PpobTransactionController::class, 'refund'])->whereNumber('transaction')->name('transactions.refund');
         });
 
         // -- Order --------------------------------------------------

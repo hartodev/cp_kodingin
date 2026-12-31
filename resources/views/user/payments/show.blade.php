@@ -20,6 +20,9 @@
             ])
 
             <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:1.5rem;">
+                @if ($payment->purpose === 'ppob' && $payment->payable_id)
+                    <a href="{{ route('user.pay.show', $payment->payable_id) }}" class="btn-primary"><i class="fas fa-mobile-alt"></i> Status transaksi</a>
+                @endif
                 @if ($payment->purpose === 'course_order' && $payment->payable_id)
                     @if ($payment->isPaid())
                         <a href="{{ route('user.my-courses') }}" class="btn-primary"><i class="fas fa-play"></i> Mulai belajar</a>

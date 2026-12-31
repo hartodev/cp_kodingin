@@ -20,6 +20,9 @@ class Kernel extends ConsoleKernel
 
         // Sinkron daftar harga Digiflazz tiap hari 03:10 WIB (20:10 UTC). W5.1
         $schedule->command('rinova:ppob --sync --force')->dailyAt('20:10')->withoutOverlapping();
+
+        // Kirim transaksi PPOB yang sudah dibayar dan cek yang masih diproses. W5.2
+        $schedule->command('rinova:ppob --process')->everyMinute()->withoutOverlapping();
     }
 
     protected function commands(): void

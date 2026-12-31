@@ -36,6 +36,7 @@ class PaymentService
     public const HANDLERS = [
         'test'         => TestPaymentHandler::class,
         'course_order' => CoursePaymentHandler::class,
+        'ppob'         => PpobPaymentHandler::class,
     ];
 
     public const LINES = ['academy', 'pay', 'tech', 'digital', 'market'];

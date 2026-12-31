@@ -65,6 +65,12 @@
                 class="nav-item {{ $currentRoute === 'user.wishlist' ? 'active' : '' }}">
                 <i class="fas fa-heart nav-icon"></i> Wishlist
             </a>
+            @if (\App\Support\Rinova::lineEnabled('pay'))
+                <a href="{{ route('user.pay.index') }}"
+                    class="nav-item {{ str_starts_with((string) $currentRoute, 'user.pay.') ? 'active' : '' }}">
+                    <i class="fas fa-mobile-alt nav-icon"></i> Pulsa &amp; Tagihan
+                </a>
+            @endif
             <a href="{{ route('user.payments.index') }}"
                 class="nav-item {{ str_starts_with((string) $currentRoute, 'user.payments.') ? 'active' : '' }}">
                 <i class="fas fa-receipt nav-icon"></i> Pembayaran
