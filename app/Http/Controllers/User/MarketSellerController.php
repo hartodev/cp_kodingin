@@ -41,7 +41,10 @@ class MarketSellerController extends Controller
             'revenue'   => (int) $seller->orders()->where('status', 'paid')->sum('seller_amount'),
         ];
 
-        return view('user.market.seller', compact('seller', 'products', 'ledger', 'stats'));
+        $withdrawals = \App\Models\MarketWithdrawal::where('market_seller_id', $seller->id)->latest('id')->limit(10)->get();
+        $minimum = \App\Services\Market\WithdrawalService::minimum();
+
+        return view('user.market.seller', compact('seller', 'products', 'ledger', 'stats', 'withdrawals', 'minimum'));
     }
 
     public function apply(Request $request)

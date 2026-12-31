@@ -43,6 +43,31 @@
         @endforelse
     </div>
 
+    <div class="dash-card" style="margin-bottom:1.5rem;">
+        <strong style="display:block;margin-bottom:0.4rem;">Tarik saldo</strong>
+        <small style="display:block;color:var(--text-muted);margin-bottom:0.8rem;">Ke {{ $seller->bank_name }} {{ $seller->bank_account_no }} a.n. {{ $seller->bank_account_name }}.
+            Minimal @rupiah($minimum). Bisa ditarik sekarang @rupiah($stats['available']).</small>
+        @if ($seller->isApproved())
+            <form method="POST" action="{{ route('user.market.withdrawals.store') }}" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1rem;">
+                @csrf
+                <input type="number" name="amount" class="form-control" min="{{ $minimum }}" max="{{ max($minimum, $stats['available']) }}" step="1000"
+                    value="{{ old('amount', $stats['available']) }}" style="max-width:200px;" required>
+                <button type="submit" class="btn-primary" {{ $stats['available'] < $minimum ? 'disabled' : '' }}><i class="fas fa-hand-holding-usd"></i> Ajukan penarikan</button>
+            </form>
+        @endif
+        @foreach ($withdrawals as $wd)
+            <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:0.5rem 0;border-bottom:1px solid rgba(127,127,127,0.15);font-size:0.88rem;">
+                <span><span style="font-family:monospace;">{{ $wd->number }}</span> &middot; @rupiah($wd->amount)<br>
+                    <small style="color:var(--text-muted);">{{ $wd->statusLabel() }} &middot; @wib($wd->created_at, 'd M Y H:i')
+                        @if ($wd->transfer_ref) &middot; ref {{ $wd->transfer_ref }} @endif @if ($wd->admin_note) &middot; {{ $wd->admin_note }} @endif</small></span>
+                @if ($wd->status === 'requested')
+                    <form method="POST" action="{{ route('user.market.withdrawals.cancel', $wd) }}" onsubmit="return confirm('Batalkan penarikan ini?');">@csrf
+                        <button type="submit" class="btn-secondary">Batal</button></form>
+                @endif
+            </div>
+        @endforeach
+    </div>
+
     <div class="dash-card">
         <strong style="display:block;margin-bottom:0.8rem;">Mutasi saldo</strong>
         @forelse ($ledger as $l)

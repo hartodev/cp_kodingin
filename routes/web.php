@@ -126,6 +126,8 @@ Route::middleware(['auth', 'role:user'])
     Route::get('/market/seller/products/{product}/edit', [\App\Http\Controllers\User\MarketSellerController::class, 'edit'])->name('market.seller.products.edit');
     Route::put('/market/seller/products/{product}', [\App\Http\Controllers\User\MarketSellerController::class, 'update'])->name('market.seller.products.update');
     Route::post('/market/seller/products/{product}/archive', [\App\Http\Controllers\User\MarketSellerController::class, 'archive'])->name('market.seller.products.archive');
+    Route::post('/market/seller/withdrawals', [\App\Http\Controllers\User\MarketWithdrawalController::class, 'store'])->middleware('throttle:5,1')->name('market.withdrawals.store');
+    Route::post('/market/seller/withdrawals/{withdrawal}/cancel', [\App\Http\Controllers\User\MarketWithdrawalController::class, 'cancel'])->whereNumber('withdrawal')->name('market.withdrawals.cancel');
     Route::post('/market/{product}/buy', [\App\Http\Controllers\User\MarketController::class, 'buy'])->middleware('throttle:10,1')->name('market.buy');
 
     // Rinova Digital (W7.1)
@@ -371,6 +373,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:keuangan.kelola')->group(function () {
             Route::post('payments/test', [\App\Http\Controllers\Admin\PaymentController::class, 'test'])->middleware('throttle:10,1')->name('payments.test');
             Route::post('payments/{payment}/check', [\App\Http\Controllers\Admin\PaymentController::class, 'check'])->whereNumber('payment')->middleware('throttle:20,1')->name('payments.check');
+        });
+
+        // -- Penarikan saldo seller (W8.2): lihat keuangan.lihat, proses keuangan.kelola --
+        Route::middleware('permission:keuangan.lihat')->group(function () {
+            Route::get('market/withdrawals', [\App\Http\Controllers\Admin\MarketWithdrawalController::class, 'index'])->name('market.withdrawals.index');
+        });
+        Route::middleware('permission:keuangan.kelola')->group(function () {
+            Route::post('market/withdrawals/{withdrawal}/process', [\App\Http\Controllers\Admin\MarketWithdrawalController::class, 'process'])->whereNumber('withdrawal')->name('market.withdrawals.process');
+            Route::put('market/withdrawals/settings', [\App\Http\Controllers\Admin\MarketWithdrawalController::class, 'settings'])->name('market.withdrawals.settings');
         });
 
         // -- Rinova Market (W8.1): izin market.kelola ------------------------

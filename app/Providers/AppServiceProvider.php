@@ -66,7 +66,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Angka di sidebar admin langsung diperbarui saat data berubah (W1.1).
-        foreach ([YoutubeVerification::class, Contact::class, \App\Models\TechLead::class, \App\Models\MarketSeller::class, \App\Models\MarketProduct::class] as $model) {
+        foreach ([YoutubeVerification::class, Contact::class, \App\Models\TechLead::class, \App\Models\MarketSeller::class, \App\Models\MarketProduct::class, \App\Models\MarketWithdrawal::class] as $model) {
             $model::saved(fn () => AdminBadges::flush());
             $model::deleted(fn () => AdminBadges::flush());
         }
