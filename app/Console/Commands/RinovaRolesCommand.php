@@ -10,7 +10,8 @@ use Spatie\Permission\PermissionRegistrar;
 class RinovaRolesCommand extends Command
 {
     protected $signature = 'rinova:roles
-        {--sync : Buat atau perbarui semua peran dan izin, lalu beri peran ke akun lama}
+        {--sync : Buat peran dan izin yang belum ada, lalu beri peran ke akun lama}
+        {--reset : Kembalikan izin SEMUA peran ke bawaan (menimpa perubahan dari panel)}
         {--user= : Email akun yang mau diubah perannya}
         {--assign= : Peran yang ditambahkan ke akun (--user wajib)}
         {--remove= : Peran yang dicabut dari akun (--user wajib)}';
@@ -19,8 +20,11 @@ class RinovaRolesCommand extends Command
 
     public function handle(): int
     {
-        if ($this->option('sync')) {
-            $sync = RinovaRoles::sync();
+        if ($this->option('sync') || $this->option('reset')) {
+            $sync = RinovaRoles::sync((bool) $this->option('reset'));
+            if ($this->option('reset')) {
+                $this->warn('Izin semua peran dikembalikan ke bawaan.');
+            }
             $assigned = RinovaRoles::assignExistingUsers();
             $this->info("Sinkron: {$sync['permissions']} izin, {$sync['roles']} peran.");
             $this->info("Akun lama diberi peran: {$assigned['superadmin']} superadmin, {$assigned['member']} member.");
@@ -63,7 +67,8 @@ class RinovaRolesCommand extends Command
         $rows = [];
         foreach (RinovaRoles::roles() as $name => $def) {
             $count = User::role($name)->count();
-            $perms = $def['permissions'] === '*' ? 'semua' : (string) count($def['permissions']);
+            $model = \Spatie\Permission\Models\Role::query()->where('name', $name)->first();
+            $perms = $def['permissions'] === '*' ? 'semua' : (string) ($model?->permissions()->count() ?? 0);
             $rows[] = [$name, $def['label'], $def['staff'] ? 'staf' : 'layanan', $perms, $count];
         }
         $this->table(['Peran', 'Nama', 'Jenis', 'Izin', 'Akun'], $rows);

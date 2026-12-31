@@ -143,164 +143,196 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [\App\Http\Controllers\Admin\Auth\LoginController::class, 'destroy'])->name('logout');
 
         // Dashboard
-        Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+        Route::middleware('permission:dashboard.lihat')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+        });
 
+        // -- Dynamic Platform (aplikasi mobile): izin aplikasi.kelola --
         // -- Dynamic Platform: Katalog Komponen (global, hanya baca) -
         // URL: /admin/components | /admin/components/{key}   Nama: admin.components.*
-        Route::get('components', [\App\Http\Controllers\Admin\ComponentController::class, 'index'])->name('components.index');
-        Route::get('components/{componentDefinition:key}', [\App\Http\Controllers\Admin\ComponentController::class, 'show'])->name('components.show');
+        Route::middleware('permission:aplikasi.kelola')->group(function () {
+            Route::get('components', [\App\Http\Controllers\Admin\ComponentController::class, 'index'])->name('components.index');
+            Route::get('components/{componentDefinition:key}', [\App\Http\Controllers\Admin\ComponentController::class, 'show'])->name('components.show');
 
-        // -- Dynamic Platform: Manajemen Aplikasi -------------------
-        // URL: /admin/applications   Nama: admin.applications.*
-        Route::resource('applications', \App\Http\Controllers\Admin\ApplicationController::class)->except('show');
+            // -- Dynamic Platform: Manajemen Aplikasi -------------------
+            // URL: /admin/applications   Nama: admin.applications.*
+            Route::resource('applications', \App\Http\Controllers\Admin\ApplicationController::class)->except('show');
 
-        // -- Dynamic Platform: Asset, Branding, Tema, Navigasi, Data Source, Template, Layout --
-        // URL: /admin/applications/{application}/assets | branding | icon | themes | navigation | data-sources | templates | layouts
-        Route::prefix('applications/{application}')
-            ->name('applications.')
-            ->scopeBindings()
-            ->group(function () {
-                // Publikasi konfigurasi (mobile / web)
-                Route::get('publications', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'index'])->name('publications.index');
-                Route::post('publications/{platform}/publish', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'publish'])->whereIn('platform', ['mobile', 'web'])->name('publications.publish');
-                Route::post('publications/{publication}/rollback', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'rollback'])->whereNumber('publication')->name('publications.rollback');
-                // Asset & Branding
-                Route::get('assets', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'index'])->name('assets.index');
-                Route::post('assets', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'store'])->name('assets.store');
-                Route::delete('assets/{asset}', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'destroy'])->name('assets.destroy');
+            // -- Dynamic Platform: Asset, Branding, Tema, Navigasi, Data Source, Template, Layout --
+            // URL: /admin/applications/{application}/assets | branding | icon | themes | navigation | data-sources | templates | layouts
+            Route::prefix('applications/{application}')
+                ->name('applications.')
+                ->scopeBindings()
+                ->group(function () {
+                    // Publikasi konfigurasi (mobile / web)
+                    Route::get('publications', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'index'])->name('publications.index');
+                    Route::post('publications/{platform}/publish', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'publish'])->whereIn('platform', ['mobile', 'web'])->name('publications.publish');
+                    Route::post('publications/{publication}/rollback', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'rollback'])->whereNumber('publication')->name('publications.rollback');
+                    // Asset & Branding
+                    Route::get('assets', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'index'])->name('assets.index');
+                    Route::post('assets', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'store'])->name('assets.store');
+                    Route::delete('assets/{asset}', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'destroy'])->name('assets.destroy');
 
-                Route::post('branding', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'store'])->name('branding.store');
-                Route::delete('branding/{branding}', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'destroy'])->name('branding.destroy');
+                    Route::post('branding', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'store'])->name('branding.store');
+                    Route::delete('branding/{branding}', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'destroy'])->name('branding.destroy');
 
-                Route::delete('icon', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'clearIcon'])->name('icon.destroy');
+                    Route::delete('icon', [\App\Http\Controllers\Admin\ApplicationBrandingController::class, 'clearIcon'])->name('icon.destroy');
 
-                // Tema
-                Route::get('themes', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'index'])->name('themes.index');
-                Route::get('themes/create', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'create'])->name('themes.create');
-                Route::post('themes', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'store'])->name('themes.store');
-                Route::get('themes/{theme}/edit', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'edit'])->name('themes.edit');
-                Route::put('themes/{theme}', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'update'])->name('themes.update');
-                Route::delete('themes/{theme}', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'destroy'])->name('themes.destroy');
-                Route::post('themes/{theme}/freeze', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'freeze'])->name('themes.freeze');
-                Route::post('themes/{theme}/discard', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'discard'])->name('themes.discard');
-                Route::post('themes/{theme}/default', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'makeDefault'])->name('themes.default');
-                Route::post('themes/{theme}/versions/{version}/restore', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'restore'])->name('themes.versions.restore');
+                    // Tema
+                    Route::get('themes', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'index'])->name('themes.index');
+                    Route::get('themes/create', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'create'])->name('themes.create');
+                    Route::post('themes', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'store'])->name('themes.store');
+                    Route::get('themes/{theme}/edit', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'edit'])->name('themes.edit');
+                    Route::put('themes/{theme}', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'update'])->name('themes.update');
+                    Route::delete('themes/{theme}', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'destroy'])->name('themes.destroy');
+                    Route::post('themes/{theme}/freeze', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'freeze'])->name('themes.freeze');
+                    Route::post('themes/{theme}/discard', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'discard'])->name('themes.discard');
+                    Route::post('themes/{theme}/default', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'makeDefault'])->name('themes.default');
+                    Route::post('themes/{theme}/versions/{version}/restore', [\App\Http\Controllers\Admin\ApplicationThemeController::class, 'restore'])->name('themes.versions.restore');
 
-            // Navigasi
-            // Nama parameter {navigationMenu} harus persis begini agar scopeBindings
-            // menemukan relasi Application::navigationMenus().
-            Route::get('navigation', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'index'])->name('navigation.index');
-                Route::get('navigation/create', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'create'])->name('navigation.create');
-                Route::post('navigation', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'store'])->name('navigation.store');
-                Route::get('navigation/{navigationMenu}/edit', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'edit'])->name('navigation.edit');
-                Route::put('navigation/{navigationMenu}', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'update'])->name('navigation.update');
-                Route::delete('navigation/{navigationMenu}', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'destroy'])->name('navigation.destroy');
+                // Navigasi
+                // Nama parameter {navigationMenu} harus persis begini agar scopeBindings
+                // menemukan relasi Application::navigationMenus().
+                Route::get('navigation', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'index'])->name('navigation.index');
+                    Route::get('navigation/create', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'create'])->name('navigation.create');
+                    Route::post('navigation', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'store'])->name('navigation.store');
+                    Route::get('navigation/{navigationMenu}/edit', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'edit'])->name('navigation.edit');
+                    Route::put('navigation/{navigationMenu}', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'update'])->name('navigation.update');
+                    Route::delete('navigation/{navigationMenu}', [\App\Http\Controllers\Admin\ApplicationNavigationController::class, 'destroy'])->name('navigation.destroy');
 
-            // Data Source
-            // Nama parameter {dataSource} harus persis begini (relasi Application::dataSources()).
-            Route::get('data-sources', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'index'])->name('data-sources.index');
-            Route::get('data-sources/create', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'create'])->name('data-sources.create');
-            Route::post('data-sources', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'store'])->name('data-sources.store');
-            Route::get('data-sources/{dataSource}/edit', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'edit'])->name('data-sources.edit');
-            Route::put('data-sources/{dataSource}', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'update'])->name('data-sources.update');
-            Route::delete('data-sources/{dataSource}', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'destroy'])->name('data-sources.destroy');
+                // Data Source
+                // Nama parameter {dataSource} harus persis begini (relasi Application::dataSources()).
+                Route::get('data-sources', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'index'])->name('data-sources.index');
+                Route::get('data-sources/create', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'create'])->name('data-sources.create');
+                Route::post('data-sources', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'store'])->name('data-sources.store');
+                Route::get('data-sources/{dataSource}/edit', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'edit'])->name('data-sources.edit');
+                Route::put('data-sources/{dataSource}', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'update'])->name('data-sources.update');
+                Route::delete('data-sources/{dataSource}', [\App\Http\Controllers\Admin\ApplicationDataSourceController::class, 'destroy'])->name('data-sources.destroy');
 
-            // Template
-            // Rute dengan scoped binding hanya menemukan template MILIK aplikasi ini,
-            // jadi template sistem tidak bisa diedit, dibekukan, atau dihapus lewat rute-rute ini.
-            Route::get('templates', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'index'])->name('templates.index');
-            Route::get('templates/create', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'create'])->name('templates.create');
-            Route::post('templates', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'store'])->name('templates.store');
-            Route::get('templates/{template}/edit', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'edit'])->name('templates.edit');
-            Route::put('templates/{template}', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'update'])->name('templates.update');
-            Route::delete('templates/{template}', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'destroy'])->name('templates.destroy');
-            Route::post('templates/{template}/toggle', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'toggle'])->name('templates.toggle');
-            Route::post('templates/{template}/freeze', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'freeze'])->name('templates.freeze');
-            Route::post('templates/{template}/discard', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'discard'])->name('templates.discard');
-            Route::post('templates/{template}/versions/{version}/restore', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'restore'])->name('templates.versions.restore');
+                // Template
+                // Rute dengan scoped binding hanya menemukan template MILIK aplikasi ini,
+                // jadi template sistem tidak bisa diedit, dibekukan, atau dihapus lewat rute-rute ini.
+                Route::get('templates', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'index'])->name('templates.index');
+                Route::get('templates/create', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'create'])->name('templates.create');
+                Route::post('templates', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'store'])->name('templates.store');
+                Route::get('templates/{template}/edit', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'edit'])->name('templates.edit');
+                Route::put('templates/{template}', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'update'])->name('templates.update');
+                Route::delete('templates/{template}', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'destroy'])->name('templates.destroy');
+                Route::post('templates/{template}/toggle', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'toggle'])->name('templates.toggle');
+                Route::post('templates/{template}/freeze', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'freeze'])->name('templates.freeze');
+                Route::post('templates/{template}/discard', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'discard'])->name('templates.discard');
+                Route::post('templates/{template}/versions/{version}/restore', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'restore'])->name('templates.versions.restore');
 
-            // Rute yang boleh menyentuh template sistem (pemeriksaan akses ada di controller)
-            Route::get('templates/{template}/preview', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'preview'])->withoutScopedBindings()->name('templates.preview');
-            Route::get('templates/{template}/duplicate', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'duplicateForm'])->withoutScopedBindings()->name('templates.duplicate');
-            Route::post('templates/{template}/duplicate', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'duplicate'])->withoutScopedBindings()->name('templates.duplicate.store');
-            Route::post('templates/{template}/use', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'activate'])->withoutScopedBindings()->name('templates.use');
+                // Rute yang boleh menyentuh template sistem (pemeriksaan akses ada di controller)
+                Route::get('templates/{template}/preview', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'preview'])->withoutScopedBindings()->name('templates.preview');
+                Route::get('templates/{template}/duplicate', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'duplicateForm'])->withoutScopedBindings()->name('templates.duplicate');
+                Route::post('templates/{template}/duplicate', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'duplicate'])->withoutScopedBindings()->name('templates.duplicate.store');
+                Route::post('templates/{template}/use', [\App\Http\Controllers\Admin\ApplicationTemplateController::class, 'activate'])->withoutScopedBindings()->name('templates.use');
 
-            // Layout (Visual Layout Builder)  <<< BARU
-            // Parameter {layout} dan {version} harus persis begini (relasi Application::layouts() dan AppLayout::versions()).
-            Route::get('layouts', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'index'])->name('layouts.index');
-            Route::get('layouts/create', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'create'])->name('layouts.create');
-            Route::post('layouts', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'store'])->name('layouts.store');
-            Route::get('layouts/{layout}/builder', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'builder'])->name('layouts.builder');
-            Route::post('layouts/{layout}/save', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'save'])->name('layouts.save');
-            Route::get('layouts/{layout}/preview', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'preview'])->name('layouts.preview');
-            Route::get('layouts/{layout}/duplicate', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'duplicateForm'])->name('layouts.duplicate');
-            Route::post('layouts/{layout}/duplicate', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'duplicate'])->name('layouts.duplicate.store');
-            Route::post('layouts/{layout}/toggle', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'toggle'])->name('layouts.toggle');
-            Route::post('layouts/{layout}/freeze', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'freeze'])->name('layouts.freeze');
-            Route::post('layouts/{layout}/discard', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'discard'])->name('layouts.discard');
-            Route::post('layouts/{layout}/versions/{version}/restore', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'restore'])->name('layouts.versions.restore');
-            Route::delete('layouts/{layout}', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'destroy'])->name('layouts.destroy');
-            });
+                // Layout (Visual Layout Builder)  <<< BARU
+                // Parameter {layout} dan {version} harus persis begini (relasi Application::layouts() dan AppLayout::versions()).
+                Route::get('layouts', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'index'])->name('layouts.index');
+                Route::get('layouts/create', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'create'])->name('layouts.create');
+                Route::post('layouts', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'store'])->name('layouts.store');
+                Route::get('layouts/{layout}/builder', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'builder'])->name('layouts.builder');
+                Route::post('layouts/{layout}/save', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'save'])->name('layouts.save');
+                Route::get('layouts/{layout}/preview', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'preview'])->name('layouts.preview');
+                Route::get('layouts/{layout}/duplicate', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'duplicateForm'])->name('layouts.duplicate');
+                Route::post('layouts/{layout}/duplicate', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'duplicate'])->name('layouts.duplicate.store');
+                Route::post('layouts/{layout}/toggle', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'toggle'])->name('layouts.toggle');
+                Route::post('layouts/{layout}/freeze', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'freeze'])->name('layouts.freeze');
+                Route::post('layouts/{layout}/discard', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'discard'])->name('layouts.discard');
+                Route::post('layouts/{layout}/versions/{version}/restore', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'restore'])->name('layouts.versions.restore');
+                Route::delete('layouts/{layout}', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'destroy'])->name('layouts.destroy');
+                });
+        });
 
+        // -- Rinova Academy: izin academy.kelola ---------------------
         // -- Manajemen Kursus ---------------------------------------
-        Route::resource('courses', \App\Http\Controllers\Admin\CourseController::class);
-        Route::resource('courses.chapters', \App\Http\Controllers\Admin\CourseChapterController::class);
-        Route::resource('courses.chapters.lessons', \App\Http\Controllers\Admin\CourseLessonController::class);
-        Route::post('courses/{course}/chapters/reorder', [\App\Http\Controllers\Admin\CourseChapterController::class, 'reorder'])->name('courses.chapters.reorder');
-        Route::post('courses/{course}/chapters/{chapter}/lessons/reorder', [\App\Http\Controllers\Admin\CourseLessonController::class, 'reorder'])->name('courses.chapters.lessons.reorder');
+        Route::middleware('permission:academy.kelola')->group(function () {
+            Route::resource('courses', \App\Http\Controllers\Admin\CourseController::class);
+            Route::resource('courses.chapters', \App\Http\Controllers\Admin\CourseChapterController::class);
+            Route::resource('courses.chapters.lessons', \App\Http\Controllers\Admin\CourseLessonController::class);
+            Route::post('courses/{course}/chapters/reorder', [\App\Http\Controllers\Admin\CourseChapterController::class, 'reorder'])->name('courses.chapters.reorder');
+            Route::post('courses/{course}/chapters/{chapter}/lessons/reorder', [\App\Http\Controllers\Admin\CourseLessonController::class, 'reorder'])->name('courses.chapters.lessons.reorder');
 
-        // Kategori, Level, Tag
-        Route::resource('categories', \App\Http\Controllers\Admin\CourseCategoryController::class);
-        Route::resource('levels', \App\Http\Controllers\Admin\CourseLevelController::class);
-        Route::resource('tags', \App\Http\Controllers\Admin\TagController::class);
+            // Kategori, Level, Tag
+            Route::resource('categories', \App\Http\Controllers\Admin\CourseCategoryController::class);
+            Route::resource('levels', \App\Http\Controllers\Admin\CourseLevelController::class);
+            Route::resource('tags', \App\Http\Controllers\Admin\TagController::class);
+        });
 
-        // -- Manajemen User & Enrollment ----------------------------
-        Route::resource('users', \App\Http\Controllers\Admin\UserController::class);
-        Route::resource('enrollments', \App\Http\Controllers\Admin\EnrollmentController::class)->only(['index', 'show', 'destroy']);
-        Route::patch('enrollments/{enrollment}/toggle-access', [\App\Http\Controllers\Admin\EnrollmentController::class, 'toggleAccess'])->name('enrollments.toggleAccess');
+        // -- Pengguna dan peran (W1.4) --------------------------------
+        // Lihat: pengguna.lihat. Tambah/ubah/hapus: pengguna.kelola (dicek di UserController).
+        Route::middleware('permission:pengguna.lihat')->group(function () {
+            Route::resource('users', \App\Http\Controllers\Admin\UserController::class);
+        });
+        Route::middleware('permission:peran.kelola')->group(function () {
+            Route::get('roles', [\App\Http\Controllers\Admin\RoleController::class, 'index'])->name('roles.index');
+            Route::put('roles/{role}', [\App\Http\Controllers\Admin\RoleController::class, 'update'])->name('roles.update');
+        });
+
+        // -- Enrollment ----------------------------------------------
+        Route::middleware('permission:academy.kelola')->group(function () {
+            Route::resource('enrollments', \App\Http\Controllers\Admin\EnrollmentController::class)->only(['index', 'show', 'destroy']);
+            Route::patch('enrollments/{enrollment}/toggle-access', [\App\Http\Controllers\Admin\EnrollmentController::class, 'toggleAccess'])->name('enrollments.toggleAccess');
+        });
 
         // -- Verifikasi YouTube -------------------------------------
-        Route::get('verifications', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'index'])->name('verifications.index');
-        Route::get('verifications/{verification}', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'show'])->name('verifications.show');
-        Route::patch('verifications/{verification}/approve', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'approve'])->name('verifications.approve');
-        Route::patch('verifications/{verification}/reject', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'reject'])->name('verifications.reject');
+        Route::middleware('permission:academy.verifikasi')->group(function () {
+            Route::get('verifications', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'index'])->name('verifications.index');
+            Route::get('verifications/{verification}', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'show'])->name('verifications.show');
+            Route::patch('verifications/{verification}/approve', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'approve'])->name('verifications.approve');
+            Route::patch('verifications/{verification}/reject', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'reject'])->name('verifications.reject');
+        });
 
         // -- Order --------------------------------------------------
-        Route::resource('orders', \App\Http\Controllers\Admin\OrderController::class)->only(['index', 'show']);
+        Route::middleware('permission:academy.order')->group(function () {
+            Route::resource('orders', \App\Http\Controllers\Admin\OrderController::class)->only(['index', 'show']);
+        });
 
         // -- Review -------------------------------------------------
-        Route::resource('reviews', \App\Http\Controllers\Admin\ReviewController::class)->only(['index', 'destroy']);
-        Route::patch('reviews/{review}/toggle', [\App\Http\Controllers\Admin\ReviewController::class, 'toggle'])->name('reviews.toggle');
+        Route::middleware('permission:academy.kelola')->group(function () {
+            Route::resource('reviews', \App\Http\Controllers\Admin\ReviewController::class)->only(['index', 'destroy']);
+            Route::patch('reviews/{review}/toggle', [\App\Http\Controllers\Admin\ReviewController::class, 'toggle'])->name('reviews.toggle');
+        });
 
+        // -- Konten website: izin konten.kelola ----------------------
         // -- Blog ---------------------------------------------------
-        Route::resource('blogs', \App\Http\Controllers\Admin\BlogController::class);
-        Route::resource('blog-categories', \App\Http\Controllers\Admin\BlogCategoryController::class);
-        Route::resource('blog-comments', \App\Http\Controllers\Admin\BlogCommentController::class)->only(['index', 'destroy']);
-        Route::patch('blog-comments/{comment}/toggle', [\App\Http\Controllers\Admin\BlogCommentController::class, 'toggle'])->name('blog-comments.toggle');
+        Route::middleware('permission:konten.kelola')->group(function () {
+            Route::resource('blogs', \App\Http\Controllers\Admin\BlogController::class);
+            Route::resource('blog-categories', \App\Http\Controllers\Admin\BlogCategoryController::class);
+            Route::resource('blog-comments', \App\Http\Controllers\Admin\BlogCommentController::class)->only(['index', 'destroy']);
+            Route::patch('blog-comments/{comment}/toggle', [\App\Http\Controllers\Admin\BlogCommentController::class, 'toggle'])->name('blog-comments.toggle');
 
-        // -- Portfolio ----------------------------------------------
-        Route::resource('portfolios', \App\Http\Controllers\Admin\PortfolioController::class);
-        Route::post('portfolios/reorder', [\App\Http\Controllers\Admin\PortfolioController::class, 'reorder'])->name('portfolios.reorder');
+            // -- Portfolio ----------------------------------------------
+            Route::resource('portfolios', \App\Http\Controllers\Admin\PortfolioController::class);
+            Route::post('portfolios/reorder', [\App\Http\Controllers\Admin\PortfolioController::class, 'reorder'])->name('portfolios.reorder');
 
-        // -- Konten Halaman -----------------------------------------
-        Route::resource('testimonials', \App\Http\Controllers\Admin\TestimonialController::class);
-        Route::resource('faqs', \App\Http\Controllers\Admin\FaqController::class);
-        Route::resource('banners', \App\Http\Controllers\Admin\BannerController::class);
-        Route::resource('social-links', \App\Http\Controllers\Admin\SocialLinkController::class);
+            // -- Konten Halaman -----------------------------------------
+            Route::resource('testimonials', \App\Http\Controllers\Admin\TestimonialController::class);
+            Route::resource('faqs', \App\Http\Controllers\Admin\FaqController::class);
+            Route::resource('banners', \App\Http\Controllers\Admin\BannerController::class);
+            Route::resource('social-links', \App\Http\Controllers\Admin\SocialLinkController::class);
+        });
 
         // -- Pesan Masuk --------------------------------------------
-        Route::get('contacts', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('contacts.index');
-        Route::get('contacts/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->name('contacts.show');
-        Route::patch('contacts/{contact}/read', [\App\Http\Controllers\Admin\ContactController::class, 'markRead'])->name('contacts.read');
-        Route::delete('contacts/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'destroy'])->name('contacts.destroy');
+        Route::middleware('permission:pesan.kelola')->group(function () {
+            Route::get('contacts', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('contacts.index');
+            Route::get('contacts/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->name('contacts.show');
+            Route::patch('contacts/{contact}/read', [\App\Http\Controllers\Admin\ContactController::class, 'markRead'])->name('contacts.read');
+            Route::delete('contacts/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'destroy'])->name('contacts.destroy');
 
-        // -- Newsletter ---------------------------------------------
-        Route::get('newsletters', [\App\Http\Controllers\Admin\NewsletterController::class, 'index'])->name('newsletters.index');
-        Route::delete('newsletters/{newsletter}', [\App\Http\Controllers\Admin\NewsletterController::class, 'destroy'])->name('newsletters.destroy');
+            // -- Newsletter ---------------------------------------------
+            Route::get('newsletters', [\App\Http\Controllers\Admin\NewsletterController::class, 'index'])->name('newsletters.index');
+            Route::delete('newsletters/{newsletter}', [\App\Http\Controllers\Admin\NewsletterController::class, 'destroy'])->name('newsletters.destroy');
+        });
 
         // -- Diskusi ------------------------------------------------
-        Route::resource('discussions', \App\Http\Controllers\Admin\DiscussionController::class)->only(['index', 'show', 'destroy']);
-        Route::resource('discussion-replies', \App\Http\Controllers\Admin\DiscussionReplyController::class)->only(['destroy']);
+        Route::middleware('permission:academy.diskusi')->group(function () {
+            Route::resource('discussions', \App\Http\Controllers\Admin\DiscussionController::class)->only(['index', 'show', 'destroy']);
+            Route::resource('discussion-replies', \App\Http\Controllers\Admin\DiscussionReplyController::class)->only(['destroy']);
+        });
 
         // -- Pengaturan (W1.3): hanya untuk izin pengaturan.kelola -----
         Route::middleware('permission:pengaturan.kelola')->group(function () {

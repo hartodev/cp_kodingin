@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('backend/assets/css/admin.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/assets/css/rinova-admin.css') }}?v=w13">
+    <link rel="stylesheet" href="{{ asset('backend/assets/css/rinova-admin.css') }}?v=w14">
 
     @if ($brandPrimary || $brandSecondary)
         <style>
@@ -84,7 +84,7 @@
         </div>
     </div>
 
-    <script src="{{ asset('backend/assets/js/admin.js') }}?v=w13"></script>
+    <script src="{{ asset('backend/assets/js/admin.js') }}?v=w14"></script>
     @yield('scripts')
     @stack('scripts')
 </body>

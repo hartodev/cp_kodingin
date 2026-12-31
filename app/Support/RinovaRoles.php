@@ -89,8 +89,16 @@ final class RinovaRoles
         return self::roles()[$role]['label'] ?? ucfirst($role);
     }
 
-    /** Buat atau perbarui semua izin dan peran. Aman diulang. */
-    public static function sync(): array
+    /**
+     * Buat izin dan peran yang belum ada. Aman diulang.
+     *
+     * Sejak W1.4 izin per peran bisa diatur dari panel admin (Peran & Izin), jadi
+     * sync biasa TIDAK menimpa izin peran yang sudah ada. Pengecualian:
+     *   - superadmin selalu mendapat semua izin;
+     *   - peran yang baru dibuat mendapat izin bawaan;
+     *   - $reset = true mengembalikan SEMUA peran ke izin bawaan (rinova:roles --reset).
+     */
+    public static function sync(bool $reset = false): array
     {
         $registrar = app(PermissionRegistrar::class);
         $registrar->forgetCachedPermissions();
@@ -102,13 +110,56 @@ final class RinovaRoles
         $all = array_keys(self::permissions());
 
         foreach (self::roles() as $name => $def) {
+            $exists = Role::query()->where('name', $name)->where('guard_name', self::GUARD)->exists();
             $role = Role::findOrCreate($name, self::GUARD);
-            $role->syncPermissions($def['permissions'] === '*' ? $all : $def['permissions']);
+
+            if ($def['permissions'] === '*') {
+                $role->syncPermissions($all);
+            } elseif ($reset || ! $exists) {
+                $role->syncPermissions($def['permissions']);
+            }
         }
 
         $registrar->forgetCachedPermissions();
 
         return ['permissions' => count($all), 'roles' => count(self::roles())];
+    }
+
+    /** Izin bawaan sebuah peran (untuk tombol "kembalikan bawaan"). */
+    public static function defaultPermissions(string $role): array
+    {
+        $def = self::roles()[$role]['permissions'] ?? [];
+
+        return $def === '*' ? array_keys(self::permissions()) : $def;
+    }
+
+    /** Kelompok izin untuk tampilan matriks: awalan sebelum titik. */
+    public static function groupedPermissions(): array
+    {
+        $labels = [
+            'dashboard' => 'Dashboard', 'pengguna' => 'Pengguna', 'peran' => 'Peran',
+            'pengaturan' => 'Pengaturan', 'branding' => 'Branding', 'konten' => 'Konten',
+            'pesan' => 'Pesan', 'aplikasi' => 'Aplikasi mobile', 'academy' => 'Rinova Academy',
+            'keuangan' => 'Keuangan', 'pay' => 'Rinova Pay', 'tech' => 'Rinova Tech',
+            'digital' => 'Rinova Digital', 'market' => 'Rinova Market', 'auditlog' => 'Audit log',
+        ];
+        $out = [];
+        foreach (self::permissions() as $name => $desc) {
+            $prefix = strstr($name, '.', true) ?: $name;
+            $out[$prefix]['label'] = $labels[$prefix] ?? ucfirst($prefix);
+            $out[$prefix]['items'][$name] = $desc;
+        }
+
+        return $out;
+    }
+
+    /** Samakan kolom users.role (jenis akun) dengan peran spatie. */
+    public static function syncAccountType(User $user): void
+    {
+        $type = $user->hasAnyRole(self::staffRoles()) ? 'admin' : 'user';
+        if ($user->role !== $type) {
+            $user->forceFill(['role' => $type])->save();
+        }
     }
 
     /**
