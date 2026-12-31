@@ -219,6 +219,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // -- Dynamic Platform: Katalog Komponen (global, hanya baca) -
         // URL: /admin/components | /admin/components/{key}   Nama: admin.components.*
         Route::middleware('permission:aplikasi.kelola')->group(function () {
+            Route::get('mobile-preview', [\App\Http\Controllers\Admin\MobilePreviewController::class, 'index'])->name('mobile-preview');
             Route::get('components', [\App\Http\Controllers\Admin\ComponentController::class, 'index'])->name('components.index');
             Route::get('components/{componentDefinition:key}', [\App\Http\Controllers\Admin\ComponentController::class, 'show'])->name('components.show');
 

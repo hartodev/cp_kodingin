@@ -75,6 +75,7 @@ final class AdminMenu
             ]],
             ['title' => 'Aplikasi Mobile', 'items' => [
                 ['label' => 'Aplikasi', 'icon' => 'fas fa-mobile-alt', 'route' => 'admin.applications.index', 'active' => 'admin.applications.*', 'can' => 'aplikasi.kelola'],
+                ['label' => 'Pratinjau HP', 'icon' => 'fas fa-mobile', 'route' => 'admin.mobile-preview', 'active' => 'admin.mobile-preview', 'can' => 'aplikasi.kelola'],
                 ['label' => 'Katalog Komponen', 'icon' => 'fas fa-puzzle-piece', 'route' => 'admin.components.index', 'active' => 'admin.components.*', 'can' => 'aplikasi.kelola'],
             ]],
             ['title' => 'Sistem', 'items' => [

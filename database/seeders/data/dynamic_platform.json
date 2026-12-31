@@ -1,21 +1,21 @@
 {
     "format": 1,
-    "exported_at": "2026-12-31T15:59:58+00:00",
+    "exported_at": "2026-12-31T19:32:07+00:00",
     "counts": {
         "app_component_definitions": 21,
-        "applications": 2,
+        "applications": 3,
         "app_assets": 2,
         "app_brandings": 0,
-        "app_themes": 1,
-        "app_theme_versions": 1,
-        "app_templates": 5,
-        "app_template_versions": 5,
-        "app_layouts": 1,
-        "app_layout_versions": 1,
-        "app_navigation_menus": 1,
-        "app_data_sources": 0,
-        "app_platform_configs": 4,
-        "app_config_publications": 1
+        "app_themes": 2,
+        "app_theme_versions": 2,
+        "app_templates": 6,
+        "app_template_versions": 6,
+        "app_layouts": 3,
+        "app_layout_versions": 3,
+        "app_navigation_menus": 2,
+        "app_data_sources": 5,
+        "app_platform_configs": 6,
+        "app_config_publications": 2
     },
     "tables": {
         "app_component_definitions": [
@@ -32,7 +32,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 2,
@@ -47,7 +47,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 3,
@@ -62,7 +62,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 4,
@@ -77,7 +77,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 5,
@@ -92,7 +92,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 6,
@@ -107,7 +107,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 7,
@@ -122,7 +122,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 8,
@@ -137,7 +137,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 9,
@@ -152,7 +152,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 10,
@@ -167,7 +167,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 11,
@@ -182,7 +182,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 12,
@@ -197,7 +197,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 13,
@@ -212,7 +212,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 14,
@@ -227,7 +227,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 15,
@@ -242,7 +242,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 16,
@@ -257,7 +257,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 17,
@@ -272,7 +272,7 @@
                 "is_container": 1,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 18,
@@ -287,7 +287,7 @@
                 "is_container": 1,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 19,
@@ -302,7 +302,7 @@
                 "is_container": 1,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 20,
@@ -317,7 +317,7 @@
                 "is_container": 1,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             },
             {
                 "id": 21,
@@ -332,7 +332,7 @@
                 "is_container": 0,
                 "status": "active",
                 "created_at": "2026-11-30 11:02:17",
-                "updated_at": "2026-11-30 11:23:59"
+                "updated_at": "2026-12-31 19:20:02"
             }
         ],
         "applications": [
@@ -366,6 +366,22 @@
                 "status": "active",
                 "created_at": "2026-12-10 16:36:15",
                 "updated_at": "2026-12-10 16:36:15",
+                "deleted_at": null
+            },
+            {
+                "id": 6,
+                "key": "rinova-demo",
+                "name": "RINOVA Demo",
+                "mobile_name": "Rinova",
+                "web_name": "RINOVA Demo Web",
+                "short_name": "RINOVA",
+                "tagline": "Contoh aplikasi dari seeder",
+                "description": "Aplikasi contoh untuk mempelajari menu Aplikasi Mobile. Boleh dihapus.",
+                "app_version": "1.0.0",
+                "icon_asset_id": null,
+                "status": "active",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02",
                 "deleted_at": null
             }
         ],
@@ -419,6 +435,19 @@
                 "created_at": "2026-12-10 16:43:14",
                 "updated_at": "2026-12-10 16:43:14",
                 "deleted_at": null
+            },
+            {
+                "id": 4,
+                "application_id": 6,
+                "platform": "mobile",
+                "key": "rinova-light",
+                "name": "RINOVA Terang",
+                "is_default": 1,
+                "status": "active",
+                "current_version_id": 32,
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02",
+                "deleted_at": null
             }
         ],
         "app_theme_versions": [
@@ -435,6 +464,20 @@
                 "published_at": "2026-12-10 16:51:48",
                 "created_at": "2026-12-10 16:43:14",
                 "updated_at": "2026-12-10 16:51:48"
+            },
+            {
+                "id": 32,
+                "theme_id": 4,
+                "version_number": 1,
+                "schema_version": 1,
+                "tokens": "{\"dark\": {\"colors\": {\"error\": \"#FF6B6B\", \"border\": \"#373A40\", \"button\": \"#7FA1E8\", \"app_bar\": \"#1E1E1E\", \"primary\": \"#7FA1E8\", \"success\": \"#51CF66\", \"surface\": \"#1E1E1E\", \"warning\": \"#FFD43B\", \"secondary\": \"#74C0FC\", \"background\": \"#121212\", \"navigation\": \"#1E1E1E\", \"text_primary\": \"#F1F3F5\", \"text_secondary\": \"#ADB5BD\"}}, \"light\": {\"colors\": {\"error\": \"#C92A2A\", \"border\": \"#DEE2E6\", \"button\": \"#F4C430\", \"app_bar\": \"#F4C430\", \"primary\": \"#F4C430\", \"success\": \"#2B8A3E\", \"surface\": \"#FFFFFF\", \"warning\": \"#F59F00\", \"secondary\": \"#FAD689\", \"background\": \"#F8F9FA\", \"navigation\": \"#FFFFFF\", \"text_primary\": \"#212529\", \"text_secondary\": \"#6C757D\"}}, \"radius\": {\"lg\": 16, \"md\": 12, \"sm\": 4}, \"shadows\": {\"lg\": 12, \"md\": 6, \"sm\": 2}, \"spacing\": {\"lg\": 24, \"md\": 16, \"sm\": 8, \"xl\": 32, \"xs\": 4}, \"elevation\": {\"card\": 1, \"dialog\": 8, \"app_bar\": 2}, \"typography\": {\"body_size\": 14, \"font_family\": \"Poppins\", \"font_weight\": 400, \"line_height\": 1.5, \"heading_size\": 24, \"letter_spacing\": 0}, \"component_sizes\": {\"icon_size\": 24, \"avatar_size\": 40, \"input_height\": 48, \"button_height\": 48, \"app_bar_height\": 56}}",
+                "status": "published",
+                "draft_slot": null,
+                "change_note": "Warna dari Branding RINOVA",
+                "created_by": 1,
+                "published_at": "2026-12-31 19:20:02",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
             }
         ],
         "app_templates": [
@@ -511,6 +554,21 @@
                 "current_version_id": 7,
                 "created_at": "2026-12-02 11:42:58",
                 "updated_at": "2026-12-02 11:42:58",
+                "deleted_at": null
+            },
+            {
+                "id": 9,
+                "application_id": 6,
+                "key": "rinova-mobile",
+                "name": "RINOVA Mobile",
+                "platform": "mobile",
+                "description": "Beranda, profil, dan FAQ.",
+                "preview_asset_id": null,
+                "is_system": 0,
+                "status": "active",
+                "current_version_id": 10,
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02",
                 "deleted_at": null
             }
         ],
@@ -599,6 +657,23 @@
                 "published_at": null,
                 "created_at": "2026-12-02 11:42:58",
                 "updated_at": "2026-12-02 11:42:58"
+            },
+            {
+                "id": 10,
+                "template_id": 9,
+                "version_number": 1,
+                "schema_version": 1,
+                "supported_components": "[\"activity_list\", \"button\", \"column\", \"grid\", \"image_banner\", \"profile_card\", \"quick_menu\", \"search_bar\", \"stat_card\", \"text\", \"welcome_header\"]",
+                "layout_config": "{\"pages\": {\"faq\": {\"root\": {\"id\": \"faq_root\", \"type\": \"column\", \"props\": {\"gap\": 12}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"faq_title\", \"type\": \"text\", \"props\": {\"style\": \"heading\", \"content\": \"Pertanyaan yang sering diajukan\"}}, {\"id\": \"faq_list\", \"type\": \"activity_list\", \"props\": {\"max_items\": 20, \"show_icon\": false, \"empty_text\": \"Belum ada FAQ\", \"data_source\": \"faqs\", \"title_field\": \"question\", \"subtitle_field\": \"answer\"}}]}}, \"home\": {\"root\": {\"id\": \"home_root\", \"type\": \"column\", \"props\": {\"gap\": 16}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"home_header\", \"type\": \"welcome_header\", \"props\": {\"title\": \"Halo\", \"subtitle\": \"Mau belajar apa hari ini?\", \"show_avatar\": true, \"greeting_mode\": \"time_based\", \"background_style\": \"gradient\"}}, {\"id\": \"home_search\", \"type\": \"search_bar\", \"props\": {\"placeholder\": \"Cari kursus...\", \"target_page_key\": \"courses\"}}, {\"id\": \"home_banner\", \"type\": \"image_banner\", \"props\": {\"height\": 160, \"autoplay\": true, \"data_source\": \"banners\", \"interval_seconds\": 5}}, {\"id\": \"home_quick\", \"type\": \"quick_menu\", \"props\": {\"items\": [{\"icon\": \"book\", \"label\": \"Kursus\", \"page_key\": \"courses\"}, {\"icon\": \"help\", \"label\": \"FAQ\", \"page_key\": \"faq\"}, {\"icon\": \"mail\", \"label\": \"Kontak\", \"page_key\": \"contact\"}, {\"icon\": \"user\", \"label\": \"Profil\", \"page_key\": \"profile\"}], \"title\": \"Menu Cepat\", \"columns\": 4}}, {\"id\": \"home_stats\", \"type\": \"grid\", \"props\": {\"gap\": 12, \"columns\": 2}, \"children\": [{\"id\": \"stat_courses\", \"type\": \"stat_card\", \"props\": {\"icon\": \"book\", \"title\": \"Kursus saya\", \"data_source\": \"my-summary\", \"value_field\": \"enrolled_courses\"}}, {\"id\": \"stat_notif\", \"type\": \"stat_card\", \"props\": {\"icon\": \"bell\", \"title\": \"Notifikasi\", \"data_source\": \"my-summary\", \"value_field\": \"unread_notifications\"}}]}, {\"id\": \"home_latest\", \"type\": \"activity_list\", \"props\": {\"title\": \"Kursus terbaru\", \"max_items\": 5, \"empty_text\": \"Belum ada kursus\", \"time_field\": \"created_at\", \"data_source\": \"courses\", \"title_field\": \"title\", \"subtitle_field\": \"category\"}}]}}, \"profile\": {\"root\": {\"id\": \"profile_root\", \"type\": \"column\", \"props\": {\"gap\": 12}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"profile_card\", \"type\": \"profile_card\", \"props\": {\"show_email\": true, \"show_avatar\": true, \"show_edit_button\": false}}, {\"id\": \"profile_faq\", \"type\": \"button\", \"props\": {\"icon\": \"help\", \"label\": \"Bantuan (FAQ)\", \"variant\": \"outlined\", \"page_key\": \"faq\", \"full_width\": true, \"action_type\": \"page\"}}, {\"id\": \"profile_web\", \"type\": \"button\", \"props\": {\"url\": \"https://kodinginyuk.my.id\", \"label\": \"Buka situs\", \"variant\": \"text\", \"full_width\": true, \"action_type\": \"url\"}}]}}}}",
+                "theme_config": "{\"default_mode\": \"light\"}",
+                "navigation_config": "{\"primary\": \"bottom_nav\", \"secondary\": null}",
+                "status": "published",
+                "draft_slot": null,
+                "change_note": "Template contoh dari seeder",
+                "created_by": 1,
+                "published_at": "2026-12-31 19:20:02",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
             }
         ],
         "app_layouts": [
@@ -612,6 +687,30 @@
                 "current_version_id": 1,
                 "created_at": "2026-12-10 16:47:35",
                 "updated_at": "2026-12-10 16:47:35",
+                "deleted_at": null
+            },
+            {
+                "id": 6,
+                "application_id": 6,
+                "platform": "mobile",
+                "page_key": "courses",
+                "name": "Daftar Kursus",
+                "status": "active",
+                "current_version_id": 6,
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02",
+                "deleted_at": null
+            },
+            {
+                "id": 7,
+                "application_id": 6,
+                "platform": "mobile",
+                "page_key": "contact",
+                "name": "Kontak",
+                "status": "active",
+                "current_version_id": 7,
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02",
                 "deleted_at": null
             }
         ],
@@ -629,6 +728,34 @@
                 "published_at": null,
                 "created_at": "2026-12-10 16:47:35",
                 "updated_at": "2026-12-10 16:47:35"
+            },
+            {
+                "id": 6,
+                "layout_id": 6,
+                "version_number": 1,
+                "schema_version": 1,
+                "structure": "{\"root\": {\"id\": \"courses_root\", \"type\": \"column\", \"props\": {\"gap\": 12}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"courses_title\", \"type\": \"text\", \"props\": {\"style\": \"heading\", \"content\": \"Semua Kursus\"}}, {\"id\": \"courses_table\", \"type\": \"data_table\", \"props\": {\"columns\": [{\"align\": \"left\", \"field\": \"title\", \"label\": \"Judul\"}, {\"align\": \"center\", \"field\": \"level\", \"label\": \"Level\"}, {\"align\": \"right\", \"field\": \"duration\", \"label\": \"Durasi\"}], \"page_size\": 10, \"data_source\": \"courses\", \"show_search\": true}}, {\"id\": \"courses_back\", \"type\": \"button\", \"props\": {\"label\": \"Kembali ke Beranda\", \"variant\": \"outlined\", \"page_key\": \"home\", \"full_width\": true, \"action_type\": \"page\"}}]}}",
+                "status": "published",
+                "draft_slot": null,
+                "change_note": "Versi awal",
+                "created_by": 1,
+                "published_at": "2026-12-31 19:20:02",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
+            },
+            {
+                "id": 7,
+                "layout_id": 7,
+                "version_number": 1,
+                "schema_version": 1,
+                "structure": "{\"root\": {\"id\": \"contact_root\", \"type\": \"column\", \"props\": {\"gap\": 12}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"contact_title\", \"type\": \"text\", \"props\": {\"style\": \"heading\", \"content\": \"Hubungi kami\"}}, {\"id\": \"contact_intro\", \"type\": \"text\", \"props\": {\"style\": \"caption\", \"content\": \"Pesan masuk ke menu Pesan Masuk di admin.\"}}, {\"id\": \"contact_form\", \"type\": \"form_block\", \"props\": {\"fields\": [{\"name\": \"name\", \"label\": \"Nama\", \"required\": true, \"input_type\": \"text\"}, {\"name\": \"email\", \"label\": \"Email\", \"required\": true, \"input_type\": \"email\"}, {\"name\": \"subject\", \"label\": \"Judul\", \"required\": true, \"input_type\": \"text\"}, {\"name\": \"message\", \"label\": \"Pesan\", \"required\": true, \"input_type\": \"textarea\"}], \"submit_label\": \"Kirim\", \"submit_data_source\": \"contact\"}}]}}",
+                "status": "published",
+                "draft_slot": null,
+                "change_note": "Versi awal",
+                "created_by": 1,
+                "published_at": "2026-12-31 19:20:02",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
             }
         ],
         "app_navigation_menus": [
@@ -642,9 +769,96 @@
                 "status": "active",
                 "created_at": "2026-12-10 16:44:10",
                 "updated_at": "2026-12-10 16:57:14"
+            },
+            {
+                "id": 4,
+                "application_id": 6,
+                "platform": "mobile",
+                "key": "bottom_nav",
+                "name": "Menu Bawah",
+                "items": "[{\"id\": \"nav_home\", \"icon\": \"home\", \"label\": \"Beranda\", \"target\": {\"type\": \"page\", \"value\": \"home\"}, \"visible\": true, \"children\": []}, {\"id\": \"nav_courses\", \"icon\": \"book\", \"label\": \"Kursus\", \"target\": {\"type\": \"page\", \"value\": \"courses\"}, \"visible\": true, \"children\": []}, {\"id\": \"nav_contact\", \"icon\": \"mail\", \"label\": \"Kontak\", \"target\": {\"type\": \"page\", \"value\": \"contact\"}, \"visible\": true, \"children\": []}, {\"id\": \"nav_profile\", \"icon\": \"user\", \"label\": \"Profil\", \"target\": {\"type\": \"page\", \"value\": \"profile\"}, \"visible\": true, \"children\": []}]",
+                "status": "active",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
             }
         ],
-        "app_data_sources": [],
+        "app_data_sources": [
+            {
+                "id": 11,
+                "application_id": 6,
+                "key": "banners",
+                "name": "Banner aktif",
+                "kind": "internal_api",
+                "endpoint": "/api/v1/data/banners",
+                "method": "GET",
+                "params_schema": null,
+                "requires_auth": 0,
+                "cache_ttl": 300,
+                "status": "active",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
+            },
+            {
+                "id": 12,
+                "application_id": 6,
+                "key": "courses",
+                "name": "Daftar kursus",
+                "kind": "internal_api",
+                "endpoint": "/api/v1/data/courses",
+                "method": "GET",
+                "params_schema": null,
+                "requires_auth": 0,
+                "cache_ttl": 300,
+                "status": "active",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
+            },
+            {
+                "id": 13,
+                "application_id": 6,
+                "key": "faqs",
+                "name": "FAQ",
+                "kind": "internal_api",
+                "endpoint": "/api/v1/data/faqs",
+                "method": "GET",
+                "params_schema": null,
+                "requires_auth": 0,
+                "cache_ttl": 3600,
+                "status": "active",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
+            },
+            {
+                "id": 14,
+                "application_id": 6,
+                "key": "my-summary",
+                "name": "Ringkasan akun saya",
+                "kind": "internal_api",
+                "endpoint": "/api/v1/data/my-summary",
+                "method": "GET",
+                "params_schema": null,
+                "requires_auth": 1,
+                "cache_ttl": null,
+                "status": "active",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
+            },
+            {
+                "id": 15,
+                "application_id": 6,
+                "key": "contact",
+                "name": "Kirim pesan kontak",
+                "kind": "internal_api",
+                "endpoint": "/api/v1/data/contact",
+                "method": "POST",
+                "params_schema": null,
+                "requires_auth": 0,
+                "cache_ttl": null,
+                "status": "active",
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
+            }
+        ],
         "app_platform_configs": [
             {
                 "id": 1,
@@ -689,6 +903,28 @@
                 "has_unpublished_changes": 0,
                 "created_at": "2026-12-10 16:36:15",
                 "updated_at": "2026-12-10 16:36:15"
+            },
+            {
+                "id": 9,
+                "application_id": 6,
+                "platform": "mobile",
+                "template_id": 9,
+                "theme_id": 4,
+                "active_publication_id": 4,
+                "has_unpublished_changes": 0,
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
+            },
+            {
+                "id": 10,
+                "application_id": 6,
+                "platform": "web",
+                "template_id": null,
+                "theme_id": null,
+                "active_publication_id": null,
+                "has_unpublished_changes": 1,
+                "created_at": "2026-12-31 19:20:02",
+                "updated_at": "2026-12-31 19:20:02"
             }
         ],
         "app_config_publications": [
@@ -709,6 +945,24 @@
                 "published_at": "2026-12-10 16:57:34",
                 "change_note": "Dipublikasikan dari artisan app:config-publish",
                 "created_at": "2026-12-10 16:57:34"
+            },
+            {
+                "id": 4,
+                "application_id": 6,
+                "platform": "mobile",
+                "version_number": 1,
+                "action": "publish",
+                "source_publication_id": null,
+                "template_version_id": 10,
+                "theme_version_id": 32,
+                "layout_version_ids": "{\"contact\": 7, \"courses\": 6}",
+                "schema_version": 1,
+                "snapshot": "{\"pages\": [{\"key\": \"contact\", \"root\": {\"id\": \"contact_root\", \"type\": \"column\", \"props\": {\"gap\": 12, \"main_axis\": \"start\", \"cross_axis\": \"stretch\"}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"contact_title\", \"type\": \"text\", \"props\": {\"bold\": false, \"align\": \"left\", \"style\": \"heading\", \"content\": \"Hubungi kami\"}}, {\"id\": \"contact_intro\", \"type\": \"text\", \"props\": {\"bold\": false, \"align\": \"left\", \"style\": \"caption\", \"content\": \"Pesan masuk ke menu Pesan Masuk di admin.\"}}, {\"id\": \"contact_form\", \"type\": \"form_block\", \"props\": {\"title\": \"\", \"fields\": [{\"name\": \"name\", \"label\": \"Nama\", \"required\": true, \"input_type\": \"text\"}, {\"name\": \"email\", \"label\": \"Email\", \"required\": true, \"input_type\": \"email\"}, {\"name\": \"subject\", \"label\": \"Judul\", \"required\": true, \"input_type\": \"text\"}, {\"name\": \"message\", \"label\": \"Pesan\", \"required\": true, \"input_type\": \"textarea\"}], \"submit_label\": \"Kirim\", \"submit_data_source\": \"contact\"}}]}, \"source\": \"layout\", \"version\": 1}, {\"key\": \"courses\", \"root\": {\"id\": \"courses_root\", \"type\": \"column\", \"props\": {\"gap\": 12, \"main_axis\": \"start\", \"cross_axis\": \"stretch\"}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"courses_title\", \"type\": \"text\", \"props\": {\"bold\": false, \"align\": \"left\", \"style\": \"heading\", \"content\": \"Semua Kursus\"}}, {\"id\": \"courses_table\", \"type\": \"data_table\", \"props\": {\"title\": \"\", \"columns\": [{\"align\": \"left\", \"field\": \"title\", \"label\": \"Judul\"}, {\"align\": \"center\", \"field\": \"level\", \"label\": \"Level\"}, {\"align\": \"right\", \"field\": \"duration\", \"label\": \"Durasi\"}], \"page_size\": 10, \"data_source\": \"courses\", \"show_search\": true}}, {\"id\": \"courses_back\", \"type\": \"button\", \"props\": {\"label\": \"Kembali ke Beranda\", \"variant\": \"outlined\", \"page_key\": \"home\", \"full_width\": true, \"action_type\": \"page\"}}]}, \"source\": \"layout\", \"version\": 1}, {\"key\": \"faq\", \"root\": {\"id\": \"faq_root\", \"type\": \"column\", \"props\": {\"gap\": 12, \"main_axis\": \"start\", \"cross_axis\": \"stretch\"}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"faq_title\", \"type\": \"text\", \"props\": {\"bold\": false, \"align\": \"left\", \"style\": \"heading\", \"content\": \"Pertanyaan yang sering diajukan\"}}, {\"id\": \"faq_list\", \"type\": \"activity_list\", \"props\": {\"title\": \"Aktivitas Terbaru\", \"max_items\": 20, \"show_icon\": false, \"empty_text\": \"Belum ada FAQ\", \"data_source\": \"faqs\", \"title_field\": \"question\", \"subtitle_field\": \"answer\"}}]}, \"source\": \"template\", \"version\": null}, {\"key\": \"home\", \"root\": {\"id\": \"home_root\", \"type\": \"column\", \"props\": {\"gap\": 16, \"main_axis\": \"start\", \"cross_axis\": \"stretch\"}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"home_header\", \"type\": \"welcome_header\", \"props\": {\"title\": \"Halo\", \"subtitle\": \"Mau belajar apa hari ini?\", \"show_avatar\": true, \"greeting_mode\": \"time_based\", \"background_style\": \"gradient\"}}, {\"id\": \"home_search\", \"type\": \"search_bar\", \"props\": {\"placeholder\": \"Cari kursus...\", \"show_filter\": false, \"target_page_key\": \"courses\"}}, {\"id\": \"home_banner\", \"type\": \"image_banner\", \"props\": {\"fit\": \"cover\", \"height\": 160, \"autoplay\": true, \"asset_ids\": [], \"data_source\": \"banners\", \"interval_seconds\": 5}}, {\"id\": \"home_quick\", \"type\": \"quick_menu\", \"props\": {\"items\": [{\"icon\": \"book\", \"label\": \"Kursus\", \"page_key\": \"courses\"}, {\"icon\": \"help\", \"label\": \"FAQ\", \"page_key\": \"faq\"}, {\"icon\": \"mail\", \"label\": \"Kontak\", \"page_key\": \"contact\"}, {\"icon\": \"user\", \"label\": \"Profil\", \"page_key\": \"profile\"}], \"title\": \"Menu Cepat\", \"columns\": 4}}, {\"id\": \"home_stats\", \"type\": \"grid\", \"props\": {\"gap\": 12, \"columns\": 2}, \"children\": [{\"id\": \"stat_courses\", \"type\": \"stat_card\", \"props\": {\"icon\": \"book\", \"title\": \"Kursus saya\", \"show_trend\": false, \"data_source\": \"my-summary\", \"value_field\": \"enrolled_courses\"}}, {\"id\": \"stat_notif\", \"type\": \"stat_card\", \"props\": {\"icon\": \"bell\", \"title\": \"Notifikasi\", \"show_trend\": false, \"data_source\": \"my-summary\", \"value_field\": \"unread_notifications\"}}]}, {\"id\": \"home_latest\", \"type\": \"activity_list\", \"props\": {\"title\": \"Kursus terbaru\", \"max_items\": 5, \"show_icon\": true, \"empty_text\": \"Belum ada kursus\", \"time_field\": \"created_at\", \"data_source\": \"courses\", \"title_field\": \"title\", \"subtitle_field\": \"category\"}}]}, \"source\": \"template\", \"version\": null}, {\"key\": \"profile\", \"root\": {\"id\": \"profile_root\", \"type\": \"column\", \"props\": {\"gap\": 12, \"main_axis\": \"start\", \"cross_axis\": \"stretch\"}, \"style\": {\"padding\": {\"top\": 16, \"left\": 16, \"right\": 16, \"bottom\": 16}}, \"children\": [{\"id\": \"profile_card\", \"type\": \"profile_card\", \"props\": {\"show_email\": true, \"show_avatar\": true, \"edit_page_key\": \"profile\", \"show_edit_button\": false}}, {\"id\": \"profile_faq\", \"type\": \"button\", \"props\": {\"icon\": \"help\", \"label\": \"Bantuan (FAQ)\", \"variant\": \"outlined\", \"page_key\": \"faq\", \"full_width\": true, \"action_type\": \"page\"}}, {\"id\": \"profile_web\", \"type\": \"button\", \"props\": {\"url\": \"https://kodinginyuk.my.id\", \"label\": \"Buka situs\", \"variant\": \"text\", \"full_width\": true, \"action_type\": \"url\"}}]}, \"source\": \"template\", \"version\": null}], \"theme\": {\"key\": \"rinova-light\", \"name\": \"RINOVA Terang\", \"tokens\": {\"dark\": {\"colors\": {\"error\": \"#FF6B6B\", \"border\": \"#373A40\", \"button\": \"#7FA1E8\", \"app_bar\": \"#1E1E1E\", \"primary\": \"#7FA1E8\", \"success\": \"#51CF66\", \"surface\": \"#1E1E1E\", \"warning\": \"#FFD43B\", \"secondary\": \"#74C0FC\", \"background\": \"#121212\", \"navigation\": \"#1E1E1E\", \"text_primary\": \"#F1F3F5\", \"text_secondary\": \"#ADB5BD\"}}, \"light\": {\"colors\": {\"error\": \"#C92A2A\", \"border\": \"#DEE2E6\", \"button\": \"#F4C430\", \"app_bar\": \"#F4C430\", \"primary\": \"#F4C430\", \"success\": \"#2B8A3E\", \"surface\": \"#FFFFFF\", \"warning\": \"#F59F00\", \"secondary\": \"#FAD689\", \"background\": \"#F8F9FA\", \"navigation\": \"#FFFFFF\", \"text_primary\": \"#212529\", \"text_secondary\": \"#6C757D\"}}, \"radius\": {\"lg\": 16, \"md\": 12, \"sm\": 4}, \"shadows\": {\"lg\": 12, \"md\": 6, \"sm\": 2}, \"spacing\": {\"lg\": 24, \"md\": 16, \"sm\": 8, \"xl\": 32, \"xs\": 4}, \"elevation\": {\"card\": 1, \"dialog\": 8, \"app_bar\": 2}, \"typography\": {\"body_size\": 14, \"font_family\": \"Poppins\", \"font_weight\": 400, \"line_height\": 1.5, \"heading_size\": 24, \"letter_spacing\": 0}, \"component_sizes\": {\"icon_size\": 24, \"avatar_size\": 40, \"input_height\": 48, \"button_height\": 48, \"app_bar_height\": 56}}, \"version\": 1, \"default_mode\": \"light\", \"schema_version\": 1}, \"assets\": [], \"branding\": [], \"platform\": \"mobile\", \"template\": {\"key\": \"rinova-mobile\", \"name\": \"RINOVA Mobile\", \"version\": 1, \"schema_version\": 1}, \"components\": [{\"key\": \"activity_list\", \"schema_version\": 1}, {\"key\": \"button\", \"schema_version\": 1}, {\"key\": \"column\", \"schema_version\": 1}, {\"key\": \"data_table\", \"schema_version\": 1}, {\"key\": \"form_block\", \"schema_version\": 1}, {\"key\": \"grid\", \"schema_version\": 1}, {\"key\": \"image_banner\", \"schema_version\": 1}, {\"key\": \"profile_card\", \"schema_version\": 1}, {\"key\": \"quick_menu\", \"schema_version\": 1}, {\"key\": \"search_bar\", \"schema_version\": 1}, {\"key\": \"stat_card\", \"schema_version\": 1}, {\"key\": \"text\", \"schema_version\": 1}, {\"key\": \"welcome_header\", \"schema_version\": 1}], \"navigation\": [{\"key\": \"bottom_nav\", \"name\": \"Menu Bawah\", \"role\": \"primary\", \"items\": [{\"id\": \"nav_home\", \"icon\": \"home\", \"label\": \"Beranda\", \"target\": {\"type\": \"page\", \"value\": \"home\"}, \"visible\": true, \"children\": []}, {\"id\": \"nav_courses\", \"icon\": \"book\", \"label\": \"Kursus\", \"target\": {\"type\": \"page\", \"value\": \"courses\"}, \"visible\": true, \"children\": []}, {\"id\": \"nav_contact\", \"icon\": \"mail\", \"label\": \"Kontak\", \"target\": {\"type\": \"page\", \"value\": \"contact\"}, \"visible\": true, \"children\": []}, {\"id\": \"nav_profile\", \"icon\": \"user\", \"label\": \"Profil\", \"target\": {\"type\": \"page\", \"value\": \"profile\"}, \"visible\": true, \"children\": []}]}], \"application\": {\"key\": \"rinova-demo\", \"name\": \"Rinova\", \"tagline\": \"Contoh aplikasi dari seeder\", \"version\": \"1.0.0\", \"short_name\": \"RINOVA\", \"description\": \"Aplikasi contoh untuk mempelajari menu Aplikasi Mobile. Boleh dihapus.\"}, \"data_sources\": [{\"key\": \"banners\", \"method\": \"GET\", \"endpoint\": \"/api/v1/data/banners\", \"cache_ttl\": 300, \"params_schema\": null, \"requires_auth\": false}, {\"key\": \"contact\", \"method\": \"POST\", \"endpoint\": \"/api/v1/data/contact\", \"cache_ttl\": null, \"params_schema\": null, \"requires_auth\": false}, {\"key\": \"courses\", \"method\": \"GET\", \"endpoint\": \"/api/v1/data/courses\", \"cache_ttl\": 300, \"params_schema\": null, \"requires_auth\": false}, {\"key\": \"faqs\", \"method\": \"GET\", \"endpoint\": \"/api/v1/data/faqs\", \"cache_ttl\": 3600, \"params_schema\": null, \"requires_auth\": false}, {\"key\": \"my-summary\", \"method\": \"GET\", \"endpoint\": \"/api/v1/data/my-summary\", \"cache_ttl\": null, \"params_schema\": null, \"requires_auth\": true}], \"schema_version\": 1, \"app_icon_asset_id\": null}",
+                "snapshot_hash": "126cbb2a68036f7b26a41e9bc2de2afe78ab93d55d280945f3beb6d1d21ed7fb",
+                "published_by": 1,
+                "published_at": "2026-12-31 19:20:02",
+                "change_note": "Publikasi pertama dari seeder",
+                "created_at": "2026-12-31 19:20:02"
             }
         ]
     }
