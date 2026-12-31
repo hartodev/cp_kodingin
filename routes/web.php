@@ -322,6 +322,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('payments/{payment}/check', [\App\Http\Controllers\Admin\PaymentController::class, 'check'])->whereNumber('payment')->middleware('throttle:20,1')->name('payments.check');
         });
 
+        // -- Rinova Pay (W5.1): izin pay.kelola ---------------------------
+        Route::middleware('permission:pay.kelola')->prefix('ppob')->name('ppob.')->group(function () {
+            Route::get('products', [\App\Http\Controllers\Admin\PpobProductController::class, 'index'])->name('products.index');
+            Route::post('products/sync', [\App\Http\Controllers\Admin\PpobProductController::class, 'sync'])->middleware('throttle:6,1')->name('products.sync');
+            Route::post('products/bulk', [\App\Http\Controllers\Admin\PpobProductController::class, 'bulk'])->name('products.bulk');
+            Route::patch('products/{product}', [\App\Http\Controllers\Admin\PpobProductController::class, 'update'])->whereNumber('product')->name('products.update');
+            Route::put('margins', [\App\Http\Controllers\Admin\PpobProductController::class, 'margins'])->name('margins');
+        });
+
         // -- Order --------------------------------------------------
         Route::middleware('permission:academy.order')->group(function () {
             Route::resource('orders', \App\Http\Controllers\Admin\OrderController::class)->only(['index', 'show']);

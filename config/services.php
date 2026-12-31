@@ -46,4 +46,18 @@ return [
         'timeout'        => (int) env('MIDTRANS_TIMEOUT', 20),
     ],
 
+    /*
+    | Digiflazz (W5.1) - produk PPOB Rinova Pay.
+    | Kunci HANYA di .env. Production key Digiflazz mewajibkan whitelist IP server.
+    | testing=true: transaksi memakai test case Digiflazz (tanpa saldo terpotong).
+    */
+    'digiflazz' => [
+        'base_url'       => env('DIGIFLAZZ_BASE_URL', 'https://api.digiflazz.com/v1'),
+        'username'       => env('DIGIFLAZZ_USERNAME'),
+        'api_key'        => env('DIGIFLAZZ_API_KEY'),
+        'webhook_secret' => env('DIGIFLAZZ_WEBHOOK_SECRET'),
+        'testing'        => (bool) env('DIGIFLAZZ_TESTING', true),
+        'timeout'        => (int) env('DIGIFLAZZ_TIMEOUT', 30),
+    ],
+
 ];

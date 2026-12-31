@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
                 OrderSeeder::class,       // order + verifikasi YouTube + enrollment
                 ReviewSeeder::class,
                 LessonProgressSeeder::class,
+                PpobSampleSeeder::class,  // produk PPOB contoh (nonaktif)
             ]);
         } else {
             $this->command?->info('Data contoh dilewati (RINOVA_SEED_DEMO tidak aktif).');

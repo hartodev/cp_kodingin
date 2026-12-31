@@ -40,6 +40,9 @@ final class AdminMenu
             ['title' => 'Keuangan', 'items' => [
                 ['label' => 'Pembayaran', 'icon' => 'fas fa-qrcode', 'route' => 'admin.payments.index', 'active' => 'admin.payments.*', 'can' => 'keuangan.lihat'],
             ]],
+            ['title' => 'Rinova Pay', 'items' => [
+                ['label' => 'Produk PPOB', 'icon' => 'fas fa-mobile-alt', 'route' => 'admin.ppob.products.index', 'active' => 'admin.ppob.products.*', 'can' => 'pay.kelola'],
+            ]],
             ['title' => 'Konten Website', 'items' => [
                 ['label' => 'Blog', 'icon' => 'fas fa-newspaper', 'route' => 'admin.blogs.index', 'active' => 'admin.blogs.*', 'can' => 'konten.kelola'],
                 ['label' => 'Kategori Blog', 'icon' => 'fas fa-folder', 'route' => 'admin.blog-categories.index', 'active' => 'admin.blog-categories.*', 'can' => 'konten.kelola'],

@@ -17,6 +17,9 @@ class Kernel extends ConsoleKernel
 
         // Tutup QRIS yang lewat batas waktu (cek ke Midtrans dulu). W4.2
         $schedule->command('rinova:payments --expire')->everyFiveMinutes()->withoutOverlapping();
+
+        // Sinkron daftar harga Digiflazz tiap hari 03:10 WIB (20:10 UTC). W5.1
+        $schedule->command('rinova:ppob --sync --force')->dailyAt('20:10')->withoutOverlapping();
     }
 
     protected function commands(): void
