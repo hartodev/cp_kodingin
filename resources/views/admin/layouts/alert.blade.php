@@ -1,4 +1,4 @@
-{{-- Flash messages dari session --}}
+{{-- Pesan dari session dan error validasi --}}
 
 @if (session('success'))
     <div class="alert alert-success">
@@ -28,11 +28,10 @@
     </div>
 @endif
 
-{{-- Validation errors --}}
 @if ($errors->any())
-    <div class="alert alert-danger">
+    <div class="alert alert-danger rv-alert-stay">
         <i class="fas fa-times-circle"></i>
-        <ul style="margin:0; padding-left:1rem;">
+        <ul class="rv-alert-list">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach

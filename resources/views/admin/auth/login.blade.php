@@ -1,17 +1,28 @@
+@php
+    $brandName = \App\Support\Rinova::brand('name', 'RINOVA');
+    $brandLogo = \App\Support\Rinova::brand('logo');
+    $brandFavicon = \App\Support\Rinova::brand('favicon');
+    $brandPrimary = \App\Support\Rinova::brand('primary_color');
+    $brandSecondary = \App\Support\Rinova::brand('secondary_color');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login — KodinginYuk</title>
+    <title>Masuk Admin - {{ $brandName }}</title>
+    <meta name="robots" content="noindex, nofollow">
+    @if ($brandFavicon)
+        <link rel="icon" href="{{ asset('storage/' . $brandFavicon) }}">
+    @endif
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
     :root {
-        --gold: #F4C430;
-        --gold-light: #FAD689;
+        --gold: {{ $brandPrimary ?: '#F4C430' }};
+        --gold-light: {{ $brandSecondary ?: '#FAD689' }};
         --black: #030304;
         --near-black: #0D0D11;
         --glass: rgba(244, 196, 48, 0.08);
@@ -36,7 +47,7 @@
         overflow: hidden;
     }
 
-    /* ── Background grid ── */
+    /* Background grid */
     body::before {
         content: '';
         position: fixed;
@@ -48,7 +59,7 @@
         pointer-events: none;
     }
 
-    /* ── Glow ── */
+    /* Glow */
     body::after {
         content: '';
         position: fixed;
@@ -82,7 +93,7 @@
         }
     }
 
-    /* ── Card ── */
+    /* Card */
     .login-card {
         background: rgba(13, 13, 17, 0.85);
         backdrop-filter: blur(40px);
@@ -91,7 +102,7 @@
         padding: 3rem 2.5rem;
     }
 
-    /* ── Logo ── */
+    /* Logo */
     .login-logo {
         text-align: center;
         margin-bottom: 2.5rem;
@@ -106,8 +117,17 @@
         align-items: center;
         justify-content: center;
         font-size: 1.8rem;
+        font-weight: 900;
+        color: var(--black);
         margin-bottom: 1rem;
         box-shadow: 0 0 40px rgba(244, 196, 48, 0.3);
+    }
+
+    .logo-img {
+        height: 64px;
+        max-width: 220px;
+        object-fit: contain;
+        margin-bottom: 1rem;
     }
 
     .login-logo h1 {
@@ -125,7 +145,7 @@
         margin-top: 0.3rem;
     }
 
-    /* ── Alert ── */
+    /* Alert */
     .alert {
         padding: 0.9rem 1.2rem;
         border-radius: 12px;
@@ -148,7 +168,7 @@
         color: #10B981;
     }
 
-    /* ── Form ── */
+    /* Form */
     .form-group {
         margin-bottom: 1.4rem;
     }
@@ -212,7 +232,7 @@
         gap: 0.4rem;
     }
 
-    /* ── Remember & forgot ── */
+    /* Remember & forgot */
     .form-footer {
         display: flex;
         justify-content: space-between;
@@ -247,7 +267,7 @@
         opacity: 0.75;
     }
 
-    /* ── Submit button ── */
+    /* Submit button */
     .btn-login {
         width: 100%;
         background: linear-gradient(135deg, var(--gold), var(--gold-light));
@@ -275,7 +295,7 @@
         transform: translateY(0);
     }
 
-    /* ── Bottom note ── */
+    /* Bottom note */
     .login-note {
         text-align: center;
         margin-top: 2rem;
@@ -297,9 +317,13 @@
 
             {{-- Logo --}}
             <div class="login-logo">
-                <div class="logo-icon">🚀</div>
-                <h1>KodinginYuk</h1>
-                <p>Admin Panel — Masuk untuk melanjutkan</p>
+                @if ($brandLogo)
+                    <img src="{{ asset('storage/' . $brandLogo) }}" alt="{{ $brandName }}" class="logo-img">
+                @else
+                    <div class="logo-icon">{{ strtoupper(mb_substr($brandName, 0, 1)) }}</div>
+                @endif
+                <h1>{{ $brandName }}</h1>
+                <p>Panel Admin - masuk untuk melanjutkan</p>
             </div>
 
             {{-- Session error --}}
@@ -327,7 +351,7 @@
                     <div class="input-wrap">
                         <i class="fas fa-envelope input-icon"></i>
                         <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
-                            placeholder="admin@KodinginYuk.com" value="{{ old('email') }}" autocomplete="email"
+                            placeholder="email@domain.com" value="{{ old('email') }}" autocomplete="email"
                             autofocus>
                     </div>
                     @error('email')
@@ -344,7 +368,7 @@
                     <div class="input-wrap">
                         <i class="fas fa-lock input-icon"></i>
                         <input type="password" name="password"
-                            class="form-control @error('password') is-invalid @enderror" placeholder="••••••••"
+                            class="form-control @error('password') is-invalid @enderror" placeholder="Password"
                             autocomplete="current-password">
                     </div>
                     @error('password')
@@ -372,7 +396,7 @@
             </form>
 
             <div class="login-note">
-                <a href="{{ route('admin.dashboard') }}">← Kembali ke website</a>
+                <a href="{{ route('home') }}">&larr; Kembali ke website</a>
             </div>
 
         </div>

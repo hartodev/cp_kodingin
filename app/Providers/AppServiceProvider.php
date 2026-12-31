@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Contact;
+use App\Models\YoutubeVerification;
+use App\Support\AdminBadges;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\URL;
@@ -38,5 +41,11 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('rupiah', function (string $expression) {
             return "<?php echo e(\\App\\Support\\Money::format({$expression})); ?>";
         });
+
+        // Angka di sidebar admin langsung diperbarui saat data berubah (W1.1).
+        foreach ([YoutubeVerification::class, Contact::class] as $model) {
+            $model::saved(fn () => AdminBadges::flush());
+            $model::deleted(fn () => AdminBadges::flush());
+        }
     }
 }
