@@ -190,6 +190,9 @@ class TechService
 
         ActivityLog::record('tech.quotation.accepted', 'Penawaran ' . $quotation->number . ' disetujui', $quotation, ['total' => $quotation->total], $user);
 
+        // W6.2: penawaran disetujui -> proyek + invoice DP.
+        app(ProjectService::class)->createFromQuotation($quotation->fresh());
+
         return $quotation->fresh();
     }
 

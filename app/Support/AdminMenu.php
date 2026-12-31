@@ -43,6 +43,7 @@ final class AdminMenu
             ['title' => 'Rinova Tech', 'items' => [
                 ['label' => 'Konsultasi', 'icon' => 'fas fa-inbox', 'route' => 'admin.tech.leads.index', 'active' => 'admin.tech.leads.*', 'can' => 'tech.kelola', 'badge' => 'tech_leads'],
                 ['label' => 'Penawaran', 'icon' => 'fas fa-file-invoice', 'route' => 'admin.tech.quotations.index', 'active' => 'admin.tech.quotations.*', 'can' => 'tech.kelola'],
+                ['label' => 'Proyek', 'icon' => 'fas fa-tasks', 'route' => 'admin.tech.projects.index', 'active' => 'admin.tech.projects.*', 'can' => 'tech.kelola'],
             ]],
             ['title' => 'Rinova Pay', 'items' => [
                 ['label' => 'Produk PPOB', 'icon' => 'fas fa-mobile-alt', 'route' => 'admin.ppob.products.index', 'active' => 'admin.ppob.products.*', 'can' => 'pay.kelola'],

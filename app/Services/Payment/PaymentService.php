@@ -37,6 +37,7 @@ class PaymentService
         'test'         => TestPaymentHandler::class,
         'course_order' => CoursePaymentHandler::class,
         'ppob'         => PpobPaymentHandler::class,
+        'tech_invoice' => TechInvoicePaymentHandler::class,
     ];
 
     public const LINES = ['academy', 'pay', 'tech', 'digital', 'market'];

@@ -105,6 +105,12 @@ Route::middleware(['auth', 'role:user'])
     Route::post('/verification/{order}/submit', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'submit'])->name('verification.submit');
     Route::get('/verification/{order}/status', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'status'])->name('verification.status');
 
+    // Rinova Tech untuk klien (W6.2)
+    Route::get('/tech', [\App\Http\Controllers\User\TechController::class, 'index'])->name('tech.index');
+    Route::get('/tech/projects/{project}', [\App\Http\Controllers\User\TechController::class, 'project'])->whereNumber('project')->name('tech.project');
+    Route::get('/tech/invoices/{invoice}', [\App\Http\Controllers\User\TechController::class, 'invoice'])->whereNumber('invoice')->name('tech.invoice');
+    Route::post('/tech/invoices/{invoice}/pay', [\App\Http\Controllers\User\TechController::class, 'pay'])->whereNumber('invoice')->middleware('throttle:10,1')->name('tech.invoice.pay');
+
     // Rinova Pay (W5.2)
     Route::get('/pay', [\App\Http\Controllers\User\PpobController::class, 'index'])->name('pay.index');
     Route::post('/pay', [\App\Http\Controllers\User\PpobController::class, 'store'])->middleware('throttle:10,1')->name('pay.store');
@@ -354,6 +360,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('quotations/{quotation}', [\App\Http\Controllers\Admin\TechQuotationController::class, 'update'])->whereNumber('quotation')->name('quotations.update');
             Route::post('quotations/{quotation}/send', [\App\Http\Controllers\Admin\TechQuotationController::class, 'send'])->whereNumber('quotation')->name('quotations.send');
             Route::delete('quotations/{quotation}', [\App\Http\Controllers\Admin\TechQuotationController::class, 'destroy'])->whereNumber('quotation')->name('quotations.destroy');
+
+            Route::get('projects', [\App\Http\Controllers\Admin\TechProjectController::class, 'index'])->name('projects.index');
+            Route::get('projects/{project}', [\App\Http\Controllers\Admin\TechProjectController::class, 'show'])->whereNumber('project')->name('projects.show');
+            Route::put('projects/{project}', [\App\Http\Controllers\Admin\TechProjectController::class, 'update'])->whereNumber('project')->name('projects.update');
+            Route::post('projects/{project}/milestones', [\App\Http\Controllers\Admin\TechProjectController::class, 'addMilestone'])->whereNumber('project')->name('projects.milestones.store');
+            Route::patch('milestones/{milestone}', [\App\Http\Controllers\Admin\TechProjectController::class, 'milestoneStatus'])->whereNumber('milestone')->name('milestones.status');
+            Route::delete('milestones/{milestone}', [\App\Http\Controllers\Admin\TechProjectController::class, 'deleteMilestone'])->whereNumber('milestone')->name('milestones.destroy');
+            Route::post('projects/{project}/updates', [\App\Http\Controllers\Admin\TechProjectController::class, 'postUpdate'])->whereNumber('project')->name('projects.updates.store');
+            Route::post('projects/{project}/invoices', [\App\Http\Controllers\Admin\TechProjectController::class, 'createInvoice'])->whereNumber('project')->name('projects.invoices.store');
+            Route::post('invoices/{invoice}/paid', [\App\Http\Controllers\Admin\TechProjectController::class, 'markPaid'])->whereNumber('invoice')->name('invoices.paid');
+            Route::post('invoices/{invoice}/cancel', [\App\Http\Controllers\Admin\TechProjectController::class, 'cancelInvoice'])->whereNumber('invoice')->name('invoices.cancel');
         });
 
         // -- Rinova Pay (W5.1): izin pay.kelola ---------------------------

@@ -39,6 +39,8 @@
             <tr><th>Dikirim</th><td>@if ($q->sent_at) @wib($q->sent_at, 'd M Y H:i') WIB @else - @endif</td></tr>
             <tr><th>Tanggapan</th><td>@if ($q->responded_at) @wib($q->responded_at, 'd M Y H:i') WIB @if ($q->response_note) &middot; "{{ $q->response_note }}" @endif @else - @endif</td></tr>
             <tr><th>Akun klien</th><td>{{ $q->user->name ?? '-' }}</td></tr>
+            @php $rvProject = \App\Models\TechProject::where('tech_quotation_id', $q->id)->first(); @endphp
+            <tr><th>Proyek</th><td>@if ($rvProject) <a href="{{ route('admin.tech.projects.show', $rvProject) }}">{{ $rvProject->number }}</a> &middot; {{ $rvProject->statusLabel() }} @else - @endif</td></tr>
             <tr><th>Dibuat oleh</th><td>{{ $q->creator->name ?? '-' }}</td></tr>
         </table>
     </div>

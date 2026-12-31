@@ -71,6 +71,12 @@
                     <i class="fas fa-mobile-alt nav-icon"></i> Pulsa &amp; Tagihan
                 </a>
             @endif
+            @if (auth()->user()?->hasRole('klien') || \App\Models\TechProject::where('user_id', auth()->id())->exists())
+                <a href="{{ route('user.tech.index') }}"
+                    class="nav-item {{ str_starts_with((string) $currentRoute, 'user.tech.') ? 'active' : '' }}">
+                    <i class="fas fa-laptop-code nav-icon"></i> Proyek Saya
+                </a>
+            @endif
             <a href="{{ route('user.payments.index') }}"
                 class="nav-item {{ str_starts_with((string) $currentRoute, 'user.payments.') ? 'active' : '' }}">
                 <i class="fas fa-receipt nav-icon"></i> Pembayaran
