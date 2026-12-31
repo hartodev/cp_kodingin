@@ -2,49 +2,33 @@
 
 namespace App\Http\Controllers\Admin;
 
-// php artisan make:controller Admin/DashboardController
-
 use App\Http\Controllers\Controller;
-use App\Models\Contact;
-use App\Models\Course;
-use App\Models\Enrollment;
-use App\Models\Order;
-use App\Models\Review;
-use App\Models\User;
-use App\Models\YoutubeVerification;
+use App\Support\AdminDashboard;
+use App\Support\Rinova;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $stats = [
-            'total_users'       => User::where('role', 'user')->count(),
-            'total_courses'     => Course::count(),
-            'total_enrollments' => Enrollment::where('have_access', true)->count(),
-            'total_orders'      => Order::count(),
-            'pending_verif'     => YoutubeVerification::where('status', 'pending')->count(),
-            'unread_contacts'   => Contact::where('is_read', false)->count(),
-            'total_reviews'     => Review::where('status', true)->count(),
-        ];
+        $user = $request->user();
 
-        $latestOrders = Order::with(['user', 'items.course'])
-            ->latest()->limit(5)->get();
+        if ($request->boolean('refresh')) {
+            AdminDashboard::flush();
+        }
 
-        $pendingVerifications = YoutubeVerification::with(['user', 'order'])
-            ->where('status', 'pending')->latest()->limit(5)->get();
+        $data = AdminDashboard::data();
 
-        $popularCourses = Course::withCount(['enrollments' => fn($q) => $q->where('have_access', true)])
-            ->orderByDesc('enrollments_count')->limit(5)->get();
-
-        $latestUsers = User::where('role', 'user')
-            ->latest()->limit(5)->get();
-
-        return view('admin.dashboard', compact(
-            'stats',
-            'latestOrders',
-            'pendingVerifications',
-            'popularCourses',
-            'latestUsers'
+        return view('admin.dashboard', array_merge(
+            AdminDashboard::lists($user),
+            [
+                'stats' => $data['stats'],
+                'chart' => $data['chart'],
+                'monthLabel' => $data['month_label'],
+                'generatedAt' => $data['generated_at'],
+                'lines' => Rinova::lines(),
+                'me' => $user,
+            ]
         ));
     }
 }

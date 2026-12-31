@@ -3,199 +3,289 @@
 @section('title', 'Dashboard')
 @section('page_title', 'Dashboard')
 
+@php
+    $hour = (int) \App\Support\Rinova::localTime(now())->format('H');
+    $greet = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 19 ? 'Selamat sore' : 'Selamat malam'));
+    $trend = $stats['orders_trend'];
+    $orderStatus = [
+        'pending' => ['Menunggu', 'pending'],
+        'waiting_verification' => ['Cek verifikasi', 'waiting'],
+        'verified' => ['Terverifikasi', 'verified'],
+        'failed' => ['Gagal', 'inactive'],
+        'cancelled' => ['Dibatalkan', 'inactive'],
+    ];
+@endphp
+
 @section('content')
 
-{{-- Stats Grid --}}
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-users"></i></div>
-        <div class="stat-number">{{ number_format($stats['total_users']) }}</div>
-        <div class="stat-label">Total User</div>
+{{-- Sapaan --}}
+<div class="rv-hello">
+    <div>
+        <h2>{{ $greet }}, {{ \Illuminate\Support\Str::of($me->name)->before(' ') }}</h2>
+        <p>@wib(now(), 'l, d F Y') &middot; ringkasan {{ $monthLabel }}</p>
     </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-book"></i></div>
-        <div class="stat-number">{{ number_format($stats['total_courses']) }}</div>
-        <div class="stat-label">Total Kursus</div>
+    <a href="{{ route('admin.dashboard', ['refresh' => 1]) }}" class="btn-secondary rv-btn-sm" title="Hitung ulang angka">
+        <i class="fas fa-sync-alt"></i> Perbarui
+    </a>
+</div>
+
+{{-- Kartu angka --}}
+<div class="rv-kpis">
+    @can('pengguna.lihat')
+    <a class="rv-kpi" href="{{ route('admin.users.index') }}">
+        <span class="rv-kpi-icon"><i class="fas fa-users"></i></span>
+        <span class="rv-kpi-label">Member</span>
+        <strong class="rv-kpi-value">{{ number_format($stats['members'], 0, ',', '.') }}</strong>
+        <small>+{{ number_format($stats['members_new'], 0, ',', '.') }} bulan ini</small>
+    </a>
+    @endcan
+
+    @can('academy.kelola')
+    <a class="rv-kpi" href="{{ route('admin.courses.index') }}">
+        <span class="rv-kpi-icon"><i class="fas fa-book"></i></span>
+        <span class="rv-kpi-label">Kursus aktif</span>
+        <strong class="rv-kpi-value">{{ $stats['courses_active'] }}</strong>
+        <small>dari {{ $stats['courses'] }} kursus</small>
+    </a>
+    <a class="rv-kpi" href="{{ route('admin.enrollments.index') }}">
+        <span class="rv-kpi-icon"><i class="fas fa-graduation-cap"></i></span>
+        <span class="rv-kpi-label">Enrollment aktif</span>
+        <strong class="rv-kpi-value">{{ number_format($stats['enrollments'], 0, ',', '.') }}</strong>
+        <small>+{{ $stats['enrollments_new'] }} bulan ini</small>
+    </a>
+    @endcan
+
+    @can('academy.order')
+    <a class="rv-kpi" href="{{ route('admin.orders.index') }}">
+        <span class="rv-kpi-icon"><i class="fas fa-shopping-cart"></i></span>
+        <span class="rv-kpi-label">Order bulan ini</span>
+        <strong class="rv-kpi-value">{{ $stats['orders_month'] }}</strong>
+        <small>
+            @if ($trend === null)
+                <span class="rv-up">baru</span> (bulan lalu 0)
+            @elseif ($trend > 0)
+                <span class="rv-up"><i class="fas fa-arrow-up"></i> {{ $trend }}%</span> vs bulan lalu
+            @elseif ($trend < 0)
+                <span class="rv-down"><i class="fas fa-arrow-down"></i> {{ abs($trend) }}%</span> vs bulan lalu
+            @else
+                sama dengan bulan lalu
+            @endif
+        </small>
+    </a>
+    @endcan
+
+    @can('academy.verifikasi')
+    <a class="rv-kpi {{ $stats['pending_verif'] ? 'is-alert' : '' }}" href="{{ route('admin.verifications.index') }}">
+        <span class="rv-kpi-icon"><i class="fab fa-youtube"></i></span>
+        <span class="rv-kpi-label">Menunggu verifikasi</span>
+        <strong class="rv-kpi-value">{{ $stats['pending_verif'] }}</strong>
+        <small>{{ $stats['pending_verif'] ? 'perlu dicek' : 'semua beres' }}</small>
+    </a>
+    @endcan
+
+    @can('pesan.kelola')
+    <a class="rv-kpi {{ $stats['unread_contacts'] ? 'is-warn' : '' }}" href="{{ route('admin.contacts.index') }}">
+        <span class="rv-kpi-icon"><i class="fas fa-envelope"></i></span>
+        <span class="rv-kpi-label">Pesan belum dibaca</span>
+        <strong class="rv-kpi-value">{{ $stats['unread_contacts'] }}</strong>
+        <small>{{ $stats['unread_contacts'] ? 'perlu dibalas' : 'kotak masuk bersih' }}</small>
+    </a>
+    @endcan
+</div>
+
+<div class="rv-grid rv-grid-main">
+
+    {{-- Grafik 30 hari --}}
+    <div class="data-section rv-panel">
+        <div class="section-header">
+            <div class="section-title">
+                <div class="section-icon"><i class="fas fa-chart-bar"></i></div>
+                30 hari terakhir
+            </div>
+            <div class="rv-legend">
+                <span><i class="rv-dot rv-dot-a"></i> Order ({{ $chart['total_orders'] }})</span>
+                <span><i class="rv-dot rv-dot-b"></i> Member baru ({{ $chart['total_users'] }})</span>
+            </div>
+        </div>
+        <div class="rv-chart" role="img" aria-label="Grafik order dan member baru per hari">
+            @foreach ($chart['rows'] as $row)
+                <div class="rv-chart-col" title="{{ $row['label'] }}: {{ $row['orders'] }} order, {{ $row['users'] }} member baru">
+                    <div class="rv-chart-bars">
+                        <span class="rv-bar rv-bar-a" style="height: {{ round($row['orders'] / $chart['max'] * 100) }}%"></span>
+                        <span class="rv-bar rv-bar-b" style="height: {{ round($row['users'] / $chart['max'] * 100) }}%"></span>
+                    </div>
+                    <span class="rv-chart-x">{{ $loop->index % 5 === 0 || $loop->last ? $row['label'] : '' }}</span>
+                </div>
+            @endforeach
+        </div>
     </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
-        <div class="stat-number">{{ number_format($stats['total_enrollments']) }}</div>
-        <div class="stat-label">Total Enrollment</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fab fa-youtube"></i></div>
-        <div class="stat-number" style="color: #EF4444;">{{ $stats['pending_verif'] }}</div>
-        <div class="stat-label">Menunggu Verifikasi</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
-        <div class="stat-number">{{ number_format($stats['total_orders']) }}</div>
-        <div class="stat-label">Total Order</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-star"></i></div>
-        <div class="stat-number">{{ number_format($stats['total_reviews']) }}</div>
-        <div class="stat-label">Total Review</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-envelope"></i></div>
-        <div class="stat-number" style="color: #F59E0B;">{{ $stats['unread_contacts'] }}</div>
-        <div class="stat-label">Pesan Belum Dibaca</div>
+
+    {{-- Perlu ditindaklanjuti --}}
+    <div class="data-section rv-panel">
+        <div class="section-header">
+            <div class="section-title">
+                <div class="section-icon"><i class="fas fa-tasks"></i></div>
+                Perlu ditindaklanjuti
+            </div>
+        </div>
+        <div class="rv-list">
+            @foreach ($pendingVerifications as $verif)
+                <a class="rv-row" href="{{ route('admin.verifications.show', $verif) }}">
+                    <span class="rv-avatar">{{ strtoupper(mb_substr($verif->user->name ?? '?', 0, 2)) }}</span>
+                    <span class="rv-row-main">
+                        <strong>{{ $verif->user->name ?? '-' }}</strong>
+                        <small><i class="fab fa-youtube"></i> verifikasi &middot; {{ $verif->created_at?->diffForHumans() }}</small>
+                    </span>
+                    <span class="status pending">Cek</span>
+                </a>
+            @endforeach
+            @foreach ($unreadContacts as $contact)
+                <a class="rv-row" href="{{ route('admin.contacts.show', $contact) }}">
+                    <span class="rv-avatar rv-avatar-alt"><i class="fas fa-envelope"></i></span>
+                    <span class="rv-row-main">
+                        <strong>{{ $contact->subject ?: $contact->name }}</strong>
+                        <small>{{ $contact->name }} &middot; {{ $contact->created_at?->diffForHumans() }}</small>
+                    </span>
+                    <span class="status waiting">Baca</span>
+                </a>
+            @endforeach
+            @if ($pendingVerifications->isEmpty() && $unreadContacts->isEmpty())
+                <div class="empty-state rv-empty">
+                    <i class="fas fa-check-circle"></i>
+                    <p>Tidak ada yang menunggu. Mantap.</p>
+                </div>
+            @endif
+        </div>
     </div>
 </div>
 
-{{-- Row: Pending Verifikasi + Latest Orders --}}
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+<div class="rv-grid">
 
-    {{-- Pending Verifikasi YouTube --}}
-    <div class="data-section">
-        <div class="section-header">
-            <div class="section-title">
-                <div class="section-icon"><i class="fab fa-youtube"></i></div>
-                Menunggu Verifikasi
-            </div>
-            <a href="{{ route('admin.verifications.index') }}" class="btn-secondary"
-                style="font-size:0.8rem; padding:0.5rem 1rem;">
-                Lihat Semua
-            </a>
-        </div>
-        @forelse($pendingVerifications as $verif)
-        <div
-            style="display:flex; align-items:center; justify-content:space-between; padding:1rem 1.5rem; border-bottom:1px solid rgba(244,196,48,0.05);">
-            <div style="display:flex; align-items:center; gap:0.8rem;">
-                <div
-                    style="width:38px;height:38px;background:linear-gradient(135deg,var(--gold-pure),var(--gold-glow));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--black-void);font-size:0.8rem;">
-                    {{ strtoupper(substr($verif->user->name, 0, 2)) }}
-                </div>
-                <div>
-                    <div style="font-weight:600;font-size:0.9rem;">{{ $verif->user->name }}</div>
-                    <div style="font-size:0.75rem;color:var(--text-muted);">{{ $verif->created_at->diffForHumans() }}
-                    </div>
-                </div>
-            </div>
-            <a href="{{ route('admin.verifications.show', $verif) }}" class="btn-primary"
-                style="font-size:0.75rem;padding:0.4rem 0.9rem;">
-                Review
-            </a>
-        </div>
-        @empty
-        <div class="empty-state" style="padding:2rem;">
-            <i class="fas fa-check-circle" style="color:rgba(16,185,129,0.4);"></i>
-            <p>Tidak ada verifikasi pending</p>
-        </div>
-        @endforelse
-    </div>
-
-    {{-- Latest Orders --}}
-    <div class="data-section">
+    @can('academy.order')
+    <div class="data-section rv-panel">
         <div class="section-header">
             <div class="section-title">
                 <div class="section-icon"><i class="fas fa-shopping-cart"></i></div>
-                Order Terbaru
+                Order terbaru
             </div>
-            <a href="{{ route('admin.orders.index') }}" class="btn-secondary"
-                style="font-size:0.8rem; padding:0.5rem 1rem;">
-                Lihat Semua
-            </a>
+            <a href="{{ route('admin.orders.index') }}" class="btn-secondary rv-btn-sm">Semua</a>
         </div>
-        @forelse($latestOrders as $order)
-        <div
-            style="display:flex; align-items:center; justify-content:space-between; padding:1rem 1.5rem; border-bottom:1px solid rgba(244,196,48,0.05);">
-            <div>
-                <div style="font-weight:600;font-size:0.9rem;">{{ $order->invoice_id }}</div>
-                <div style="font-size:0.75rem;color:var(--text-muted);">{{ $order->user->name }} ·
-                    {{ $order->created_at->diffForHumans() }}</div>
-            </div>
-            <span
-                class="status {{ $order->status === 'verified' ? 'verified' : ($order->status === 'waiting_verification' ? 'waiting' : $order->status) }}">
-                {{ ucfirst($order->status) }}
-            </span>
+        <div class="rv-list">
+            @forelse ($latestOrders as $order)
+                @php [$stLabel, $stClass] = $orderStatus[$order->status] ?? [ucfirst($order->status), 'pending']; @endphp
+                <a class="rv-row" href="{{ route('admin.orders.show', $order) }}">
+                    <span class="rv-row-main">
+                        <strong class="rv-mono">{{ $order->invoice_id }}</strong>
+                        <small>{{ $order->user->name ?? '-' }} &middot; {{ $order->items_count }} kursus &middot; @wib($order->created_at, 'd M H:i')</small>
+                    </span>
+                    <span class="status {{ $stClass }}">{{ $stLabel }}</span>
+                </a>
+            @empty
+                <div class="empty-state rv-empty"><i class="fas fa-inbox"></i><p>Belum ada order.</p></div>
+            @endforelse
         </div>
-        @empty
-        <div class="empty-state" style="padding:2rem;">
-            <i class="fas fa-inbox"></i>
-            <p>Belum ada order</p>
-        </div>
-        @endforelse
     </div>
+    @endcan
 
-</div>
-
-{{-- Row: Popular Courses + Latest Users --}}
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
-
-    {{-- Kursus Terpopuler --}}
-    <div class="data-section">
-        <div class="section-header">
-            <div class="section-title">
-                <div class="section-icon"><i class="fas fa-fire"></i></div>
-                Kursus Terpopuler
-            </div>
-            <a href="{{ route('admin.courses.index') }}" class="btn-secondary"
-                style="font-size:0.8rem; padding:0.5rem 1rem;">
-                Semua Kursus
-            </a>
-        </div>
-        @forelse($popularCourses as $course)
-        <div
-            style="display:flex; align-items:center; justify-content:space-between; padding:1rem 1.5rem; border-bottom:1px solid rgba(244,196,48,0.05);">
-            <div style="display:flex; align-items:center; gap:0.8rem; flex:1; min-width:0;">
-                <div
-                    style="width:38px;height:38px;background:var(--glass-dark);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <i class="fas fa-book" style="color:var(--gold-pure);font-size:0.85rem;"></i>
-                </div>
-                <div style="min-width:0;">
-                    <div
-                        style="font-weight:600;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                        {{ $course->title }}</div>
-                    <div style="font-size:0.75rem;color:var(--text-muted);">{{ $course->enrollments_count }} siswa</div>
-                </div>
-            </div>
-            <span class="status {{ $course->status }}">{{ $course->status }}</span>
-        </div>
-        @empty
-        <div class="empty-state" style="padding:2rem;">
-            <i class="fas fa-book"></i>
-            <p>Belum ada kursus</p>
-        </div>
-        @endforelse
-    </div>
-
-    {{-- User Terbaru --}}
-    <div class="data-section">
+    @can('pengguna.lihat')
+    <div class="data-section rv-panel">
         <div class="section-header">
             <div class="section-title">
                 <div class="section-icon"><i class="fas fa-user-plus"></i></div>
-                User Terbaru
+                Member terbaru
             </div>
-            <a href="{{ route('admin.users.index') }}" class="btn-secondary"
-                style="font-size:0.8rem; padding:0.5rem 1rem;">
-                Semua User
-            </a>
+            <a href="{{ route('admin.users.index') }}" class="btn-secondary rv-btn-sm">Semua</a>
         </div>
-        @forelse($latestUsers as $user)
-        <div
-            style="display:flex; align-items:center; justify-content:space-between; padding:1rem 1.5rem; border-bottom:1px solid rgba(244,196,48,0.05);">
-            <div style="display:flex; align-items:center; gap:0.8rem;">
-                <div
-                    style="width:38px;height:38px;background:linear-gradient(135deg,var(--gold-pure),var(--gold-glow));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--black-void);font-size:0.8rem;flex-shrink:0;">
-                    {{ strtoupper(substr($user->name, 0, 2)) }}
-                </div>
-                <div>
-                    <div style="font-weight:600;font-size:0.88rem;">{{ $user->name }}</div>
-                    <div style="font-size:0.75rem;color:var(--text-muted);">{{ $user->email }}</div>
-                </div>
+        <div class="rv-list">
+            @forelse ($latestUsers as $user)
+                <a class="rv-row" href="{{ route('admin.users.show', $user) }}">
+                    <span class="rv-avatar">{{ strtoupper(mb_substr($user->name, 0, 2)) }}</span>
+                    <span class="rv-row-main">
+                        <strong>{{ $user->name }}</strong>
+                        <small>{{ $user->email }}</small>
+                    </span>
+                    <small class="rv-muted">{{ $user->created_at?->diffForHumans() }}</small>
+                </a>
+            @empty
+                <div class="empty-state rv-empty"><i class="fas fa-users"></i><p>Belum ada member.</p></div>
+            @endforelse
+        </div>
+    </div>
+    @endcan
+
+    @can('academy.kelola')
+    <div class="data-section rv-panel">
+        <div class="section-header">
+            <div class="section-title">
+                <div class="section-icon"><i class="fas fa-fire"></i></div>
+                Kursus terpopuler
             </div>
-            <div style="font-size:0.75rem;color:var(--text-muted);">{{ $user->created_at->diffForHumans() }}</div>
+            <a href="{{ route('admin.courses.index') }}" class="btn-secondary rv-btn-sm">Semua</a>
         </div>
-        @empty
-        <div class="empty-state" style="padding:2rem;">
-            <i class="fas fa-users"></i>
-            <p>Belum ada user</p>
+        <div class="rv-list">
+            @forelse ($popularCourses as $course)
+                <a class="rv-row" href="{{ route('admin.courses.show', $course) }}">
+                    <span class="rv-rank">{{ $loop->iteration }}</span>
+                    <span class="rv-row-main">
+                        <strong class="rv-ellipsis">{{ $course->title }}</strong>
+                        <small>{{ $course->enrollments_count }} siswa</small>
+                    </span>
+                    <span class="status {{ $course->status }}">{{ ucfirst($course->status) }}</span>
+                </a>
+            @empty
+                <div class="empty-state rv-empty"><i class="fas fa-book"></i><p>Belum ada kursus.</p></div>
+            @endforelse
         </div>
-        @endforelse
+    </div>
+    @endcan
+
+    {{-- Lini RINOVA --}}
+    <div class="data-section rv-panel">
+        <div class="section-header">
+            <div class="section-title">
+                <div class="section-icon"><i class="fas fa-th-large"></i></div>
+                Lini RINOVA
+            </div>
+        </div>
+        <div class="rv-list">
+            @foreach ($lines as $line)
+                <div class="rv-row">
+                    <span class="rv-avatar rv-avatar-alt"><i class="fas {{ $line['icon'] }}"></i></span>
+                    <span class="rv-row-main">
+                        <strong>{{ $line['name'] }}</strong>
+                        <small>{{ $line['tagline'] }}</small>
+                    </span>
+                    <span class="status {{ $line['enabled'] ? 'verified' : 'draft' }}">{{ $line['enabled'] ? 'Aktif' : 'Segera' }}</span>
+                </div>
+            @endforeach
+        </div>
     </div>
 
+    @can('auditlog.lihat')
+    <div class="data-section rv-panel">
+        <div class="section-header">
+            <div class="section-title">
+                <div class="section-icon"><i class="fas fa-history"></i></div>
+                Aktivitas admin
+            </div>
+        </div>
+        <div class="rv-list">
+            @forelse ($activities as $log)
+                <div class="rv-row">
+                    <span class="rv-dot-status {{ ($log->status ?? 200) >= 400 ? 'is-bad' : 'is-ok' }}"></span>
+                    <span class="rv-row-main">
+                        <strong class="rv-ellipsis">{{ $log->description ?: $log->action }}</strong>
+                        <small>{{ $log->user->name ?? 'Sistem' }} &middot; @wib($log->created_at, 'd M H:i')</small>
+                    </span>
+                </div>
+            @empty
+                <div class="empty-state rv-empty"><i class="fas fa-history"></i><p>Belum ada aktivitas tercatat.</p></div>
+            @endforelse
+        </div>
+    </div>
+    @endcan
 </div>
+
+<p class="rv-footnote">Angka diperbarui otomatis setiap 2 menit. Terakhir dihitung @wib($generatedAt, 'H:i') WIB.</p>
 
 @endsection
