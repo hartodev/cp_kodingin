@@ -93,6 +93,11 @@ Route::middleware(['auth', 'role:user'])
     Route::post('/verification/{order}/submit', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'submit'])->name('verification.submit');
     Route::get('/verification/{order}/status', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'status'])->name('verification.status');
 
+    // Pembayaran QRIS (W4.1)
+    Route::get('/payments', [\App\Http\Controllers\User\PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/payments/{payment}', [\App\Http\Controllers\User\PaymentController::class, 'show'])->whereNumber('payment')->name('payments.show');
+    Route::get('/payments/{payment}/status', [\App\Http\Controllers\User\PaymentController::class, 'status'])->whereNumber('payment')->middleware('throttle:30,1')->name('payments.status');
+
     // Notifikasi
     Route::get('/notifications', [\App\Http\Controllers\User\NotificationController::class, 'index'])->name('notifications');
     Route::post('/notifications/{notification}/read', [\App\Http\Controllers\User\NotificationController::class, 'markRead'])->name('notifications.read');
@@ -302,6 +307,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('verifications/{verification}', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'show'])->name('verifications.show');
             Route::patch('verifications/{verification}/approve', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'approve'])->name('verifications.approve');
             Route::patch('verifications/{verification}/reject', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'reject'])->name('verifications.reject');
+        });
+
+        // -- Pembayaran (W4.1): lihat keuangan.lihat, aksi keuangan.kelola --
+        Route::middleware('permission:keuangan.lihat')->group(function () {
+            Route::get('payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('payments.index');
+            Route::get('payments/{payment}', [\App\Http\Controllers\Admin\PaymentController::class, 'show'])->whereNumber('payment')->name('payments.show');
+            Route::get('payments/{payment}/status', [\App\Http\Controllers\Admin\PaymentController::class, 'status'])->whereNumber('payment')->middleware('throttle:30,1')->name('payments.status');
+        });
+        Route::middleware('permission:keuangan.kelola')->group(function () {
+            Route::post('payments/test', [\App\Http\Controllers\Admin\PaymentController::class, 'test'])->middleware('throttle:10,1')->name('payments.test');
+            Route::post('payments/{payment}/check', [\App\Http\Controllers\Admin\PaymentController::class, 'check'])->whereNumber('payment')->middleware('throttle:20,1')->name('payments.check');
         });
 
         // -- Order --------------------------------------------------

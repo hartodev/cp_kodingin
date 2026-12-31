@@ -31,4 +31,19 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Midtrans (W4.1) - pembayaran QRIS lewat Core API.
+    | Kunci HANYA di .env. Isi lewat Rinova_W4-1_midtrans.sh (server) atau .ps1 (laptop).
+    | Notification URL di dashboard Midtrans: {APP_URL}/api/v1/payments/midtrans/notify
+    */
+    'midtrans' => [
+        'server_key'     => env('MIDTRANS_SERVER_KEY'),
+        'client_key'     => env('MIDTRANS_CLIENT_KEY'),
+        'is_production'  => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+        'expiry_minutes' => (int) env('MIDTRANS_EXPIRY_MINUTES', 30),
+        'qris_acquirer'  => env('MIDTRANS_QRIS_ACQUIRER', 'gopay'),
+        'verify_status'  => (bool) env('MIDTRANS_VERIFY_STATUS', true),
+        'timeout'        => (int) env('MIDTRANS_TIMEOUT', 20),
+    ],
+
 ];

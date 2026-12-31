@@ -1,0 +1,28 @@
+@extends('user.layouts.app')
+@section('title', 'Pembayaran ' . $payment->number)
+@section('page_title', 'Pembayaran')
+
+@section('content')
+    <div style="max-width:560px;">
+        <div class="dash-card">
+            <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;margin-bottom:1.2rem;">
+                <div>
+                    <div style="font-weight:700;">{{ $payment->description }}</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);font-family:monospace;">{{ $payment->number }}</div>
+                </div>
+                @include('partials.payment-badge', ['payment' => $payment])
+            </div>
+
+            @include('partials.payment-qr', [
+                'payment'   => $payment,
+                'statusUrl' => route('user.payments.status', $payment),
+                'sandbox'   => ! config('services.midtrans.is_production'),
+            ])
+
+            <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:1.5rem;">
+                <a href="{{ route('user.payments.index') }}" class="btn-secondary"><i class="fas fa-list"></i> Riwayat pembayaran</a>
+                <a href="{{ route('user.dashboard') }}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            </div>
+        </div>
+    </div>
+@endsection
