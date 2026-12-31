@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 
 // ============================================================
-// FRONTEND — PUBLIC (tidak perlu login)
+// FRONTEND - PUBLIC (tidak perlu login)
 // ============================================================
 
 Route::get('/', [\App\Http\Controllers\Frontend\HomeController::class, 'index'])->name('home');
@@ -29,7 +29,7 @@ Route::post('/contact', [\App\Http\Controllers\Frontend\ContactController::class
 Route::post('/newsletter/subscribe', [\App\Http\Controllers\Frontend\NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
 
 // ============================================================
-// FRONTEND AUTH — USER (guest only)
+// FRONTEND AUTH - USER (guest only)
 // ============================================================
 
 Route::middleware('guest')->prefix('auth')->name('auth.')->group(function () {
@@ -47,7 +47,7 @@ Route::middleware('guest')->prefix('auth')->name('auth.')->group(function () {
 });
 
 // ============================================================
-// FRONTEND — USER DASHBOARD (harus login, role: user)
+// FRONTEND - USER DASHBOARD (harus login, role: user)
 // ============================================================
 
 Route::middleware(['auth', 'role:user'])
@@ -120,12 +120,12 @@ Route::middleware(['auth', 'role:user'])
     });
 
 // ============================================================
-// BACKEND ADMIN — prefix /admin (terpisah dari frontend)
+// BACKEND ADMIN - prefix /admin (terpisah dari frontend)
 // ============================================================
 
 Route::prefix('admin')->name('admin.')->group(function () {
 
-    // ── Admin Auth (guest admin) ───────────────────────────────────
+    // -- Admin Auth (guest admin) -----------------------------------
     Route::middleware('guest')->group(function () {
         Route::get('/login', [\App\Http\Controllers\Admin\Auth\LoginController::class, 'index'])->name('login');
         Route::post('/login', [\App\Http\Controllers\Admin\Auth\LoginController::class, 'store'])->name('login.store');
@@ -137,7 +137,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/reset-password', [\App\Http\Controllers\Admin\Auth\ResetPasswordController::class, 'store'])->name('password.update');
     });
 
-    // ── Admin Panel (sudah login, role: admin) ─────────────────────
+    // -- Admin Panel (sudah login, role: admin) ---------------------
     Route::middleware(['auth', 'role:admin'])->group(function () {
 
         Route::post('/logout', [\App\Http\Controllers\Admin\Auth\LoginController::class, 'destroy'])->name('logout');
@@ -145,16 +145,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Dashboard
         Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
-        // ── Dynamic Platform: Katalog Komponen (global, hanya baca) ─
+        // -- Dynamic Platform: Katalog Komponen (global, hanya baca) -
         // URL: /admin/components | /admin/components/{key}   Nama: admin.components.*
         Route::get('components', [\App\Http\Controllers\Admin\ComponentController::class, 'index'])->name('components.index');
         Route::get('components/{componentDefinition:key}', [\App\Http\Controllers\Admin\ComponentController::class, 'show'])->name('components.show');
 
-        // ── Dynamic Platform: Manajemen Aplikasi ───────────────────
+        // -- Dynamic Platform: Manajemen Aplikasi -------------------
         // URL: /admin/applications   Nama: admin.applications.*
         Route::resource('applications', \App\Http\Controllers\Admin\ApplicationController::class)->except('show');
 
-        // ── Dynamic Platform: Asset, Branding, Tema, Navigasi, Data Source, Template, Layout ──
+        // -- Dynamic Platform: Asset, Branding, Tema, Navigasi, Data Source, Template, Layout --
         // URL: /admin/applications/{application}/assets | branding | icon | themes | navigation | data-sources | templates | layouts
         Route::prefix('applications/{application}')
             ->name('applications.')
@@ -242,7 +242,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('layouts/{layout}', [\App\Http\Controllers\Admin\ApplicationLayoutController::class, 'destroy'])->name('layouts.destroy');
             });
 
-        // ── Manajemen Kursus ───────────────────────────────────────
+        // -- Manajemen Kursus ---------------------------------------
         Route::resource('courses', \App\Http\Controllers\Admin\CourseController::class);
         Route::resource('courses.chapters', \App\Http\Controllers\Admin\CourseChapterController::class);
         Route::resource('courses.chapters.lessons', \App\Http\Controllers\Admin\CourseLessonController::class);
@@ -254,56 +254,61 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('levels', \App\Http\Controllers\Admin\CourseLevelController::class);
         Route::resource('tags', \App\Http\Controllers\Admin\TagController::class);
 
-        // ── Manajemen User & Enrollment ────────────────────────────
+        // -- Manajemen User & Enrollment ----------------------------
         Route::resource('users', \App\Http\Controllers\Admin\UserController::class);
         Route::resource('enrollments', \App\Http\Controllers\Admin\EnrollmentController::class)->only(['index', 'show', 'destroy']);
         Route::patch('enrollments/{enrollment}/toggle-access', [\App\Http\Controllers\Admin\EnrollmentController::class, 'toggleAccess'])->name('enrollments.toggleAccess');
 
-        // ── Verifikasi YouTube ─────────────────────────────────────
+        // -- Verifikasi YouTube -------------------------------------
         Route::get('verifications', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'index'])->name('verifications.index');
         Route::get('verifications/{verification}', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'show'])->name('verifications.show');
         Route::patch('verifications/{verification}/approve', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'approve'])->name('verifications.approve');
         Route::patch('verifications/{verification}/reject', [\App\Http\Controllers\Admin\YoutubeVerificationController::class, 'reject'])->name('verifications.reject');
 
-        // ── Order ──────────────────────────────────────────────────
+        // -- Order --------------------------------------------------
         Route::resource('orders', \App\Http\Controllers\Admin\OrderController::class)->only(['index', 'show']);
 
-        // ── Review ─────────────────────────────────────────────────
+        // -- Review -------------------------------------------------
         Route::resource('reviews', \App\Http\Controllers\Admin\ReviewController::class)->only(['index', 'destroy']);
         Route::patch('reviews/{review}/toggle', [\App\Http\Controllers\Admin\ReviewController::class, 'toggle'])->name('reviews.toggle');
 
-        // ── Blog ───────────────────────────────────────────────────
+        // -- Blog ---------------------------------------------------
         Route::resource('blogs', \App\Http\Controllers\Admin\BlogController::class);
         Route::resource('blog-categories', \App\Http\Controllers\Admin\BlogCategoryController::class);
         Route::resource('blog-comments', \App\Http\Controllers\Admin\BlogCommentController::class)->only(['index', 'destroy']);
         Route::patch('blog-comments/{comment}/toggle', [\App\Http\Controllers\Admin\BlogCommentController::class, 'toggle'])->name('blog-comments.toggle');
 
-        // ── Portfolio ──────────────────────────────────────────────
+        // -- Portfolio ----------------------------------------------
         Route::resource('portfolios', \App\Http\Controllers\Admin\PortfolioController::class);
         Route::post('portfolios/reorder', [\App\Http\Controllers\Admin\PortfolioController::class, 'reorder'])->name('portfolios.reorder');
 
-        // ── Konten Halaman ─────────────────────────────────────────
+        // -- Konten Halaman -----------------------------------------
         Route::resource('testimonials', \App\Http\Controllers\Admin\TestimonialController::class);
         Route::resource('faqs', \App\Http\Controllers\Admin\FaqController::class);
         Route::resource('banners', \App\Http\Controllers\Admin\BannerController::class);
         Route::resource('social-links', \App\Http\Controllers\Admin\SocialLinkController::class);
 
-        // ── Pesan Masuk ────────────────────────────────────────────
+        // -- Pesan Masuk --------------------------------------------
         Route::get('contacts', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('contacts.index');
         Route::get('contacts/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->name('contacts.show');
         Route::patch('contacts/{contact}/read', [\App\Http\Controllers\Admin\ContactController::class, 'markRead'])->name('contacts.read');
         Route::delete('contacts/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'destroy'])->name('contacts.destroy');
 
-        // ── Newsletter ─────────────────────────────────────────────
+        // -- Newsletter ---------------------------------------------
         Route::get('newsletters', [\App\Http\Controllers\Admin\NewsletterController::class, 'index'])->name('newsletters.index');
         Route::delete('newsletters/{newsletter}', [\App\Http\Controllers\Admin\NewsletterController::class, 'destroy'])->name('newsletters.destroy');
 
-        // ── Diskusi ────────────────────────────────────────────────
+        // -- Diskusi ------------------------------------------------
         Route::resource('discussions', \App\Http\Controllers\Admin\DiscussionController::class)->only(['index', 'show', 'destroy']);
         Route::resource('discussion-replies', \App\Http\Controllers\Admin\DiscussionReplyController::class)->only(['destroy']);
 
-        // ── Settings ───────────────────────────────────────────────
-        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
-        Route::post('settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+        // -- Pengaturan (W1.3): hanya untuk izin pengaturan.kelola -----
+        Route::middleware('permission:pengaturan.kelola')->group(function () {
+            Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+            Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
+            Route::post('settings/test-mail', [SettingController::class, 'testMail'])
+                ->middleware('throttle:3,1')
+                ->name('settings.test-mail');
+        });
     });
 });
