@@ -498,6 +498,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // -- Pengaturan (W1.3): hanya untuk izin pengaturan.kelola -----
         Route::middleware('permission:pengaturan.kelola')->group(function () {
+            Route::get('system/health', [\App\Http\Controllers\Admin\SystemHealthController::class, 'index'])->name('system.health');
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
             Route::post('settings/test-mail', [SettingController::class, 'testMail'])

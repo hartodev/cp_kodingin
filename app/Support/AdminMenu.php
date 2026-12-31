@@ -81,6 +81,7 @@ final class AdminMenu
                 ['label' => 'Pengguna', 'icon' => 'fas fa-users', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'can' => 'pengguna.lihat'],
                 ['label' => 'Peran & Izin', 'icon' => 'fas fa-key', 'route' => 'admin.roles.index', 'active' => 'admin.roles.*', 'can' => 'peran.kelola'],
                 ['label' => 'Audit Log', 'icon' => 'fas fa-history', 'route' => 'admin.audit-logs.index', 'active' => 'admin.audit-logs.*', 'can' => 'auditlog.lihat'],
+                ['label' => 'Kesehatan Sistem', 'icon' => 'fas fa-heartbeat', 'route' => 'admin.system.health', 'active' => 'admin.system.*', 'can' => 'pengaturan.kelola'],
                 ['label' => 'Pengaturan', 'icon' => 'fas fa-cog', 'route' => 'admin.settings.index', 'active' => 'admin.settings.*', 'can' => 'pengaturan.kelola'],
             ]],
         ];

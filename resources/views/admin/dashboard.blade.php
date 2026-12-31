@@ -93,6 +93,52 @@
     @endcan
 </div>
 
+{{-- Ekosistem RINOVA (W9.1): 30 hari terakhir --}}
+@php
+    $rp = fn ($v) => 'Rp ' . number_format((int) $v, 0, ',', '.');
+    $ecoCards = [];
+    $byLine = $eco['payments']['by_line'] ?? [];
+    if ($me->can('keuangan.lihat') && ! empty($eco['payments'])) {
+        $ecoCards[] = ['QRIS masuk', 'fas fa-qrcode', 'admin.payments.index', $rp($eco['payments']['total']), $eco['payments']['count'] . ' pembayaran, ' . $eco['payments']['pending'] . ' menunggu', false];
+    }
+    if ($me->can('academy.order') && ! empty($eco['academy'])) {
+        $ecoCards[] = ['Academy', 'fas fa-graduation-cap', 'admin.orders.index', $eco['academy']['orders'] . ' order', $eco['academy']['verified'] . ' terverifikasi, QRIS ' . $rp($byLine['academy'] ?? 0), false];
+    }
+    if ($me->can('pay.kelola') && ! empty($eco['pay'])) {
+        $ecoCards[] = ['Pay (PPOB)', 'fas fa-bolt', 'admin.ppob.transactions.index', $eco['pay']['success'] . ' sukses', 'omzet ' . $rp($eco['pay']['omzet']) . ', margin ' . $rp($eco['pay']['margin']), ($eco['pay']['refund_needed'] ?? 0) > 0];
+    }
+    if ($me->can('tech.kelola') && ! empty($eco['tech'])) {
+        $ecoCards[] = ['Tech', 'fas fa-laptop-code', 'admin.tech.projects.index', $eco['tech']['active'] . ' proyek jalan', $eco['tech']['new_leads'] . ' lead baru, lunas ' . $rp($eco['tech']['paid']) . ', piutang ' . $rp($eco['tech']['unpaid']), ($eco['tech']['new_leads'] ?? 0) > 0];
+    }
+    if ($me->can('digital.kelola') && ! empty($eco['digital'])) {
+        $ecoCards[] = ['Digital', 'fas fa-file-download', 'admin.digital.orders.index', $eco['digital']['orders'] . ' terjual', 'pendapatan ' . $rp($eco['digital']['revenue']), false];
+    }
+    if ($me->can('market.kelola') && ! empty($eco['market'])) {
+        $ecoCards[] = ['Market', 'fas fa-store', 'admin.market.orders.index', $rp($eco['market']['gmv']), 'komisi ' . $rp($eco['market']['commission']) . ', ' . $eco['market']['sellers'] . ' seller, ' . $eco['market']['review'] . ' menunggu review', ($eco['market']['review'] ?? 0) > 0];
+    }
+@endphp
+
+@if ($health && ($health['fail'] > 0 || $health['warn'] > 0))
+<a class="rv-health-bar {{ $health['fail'] > 0 ? 'is-fail' : 'is-warn' }}" href="{{ route('admin.system.health') }}">
+    <i class="fas fa-heartbeat"></i>
+    <span>Kesehatan sistem: <strong>{{ $health['fail'] }} gagal</strong>, {{ $health['warn'] }} perlu perhatian. Lihat detail</span>
+</a>
+@endif
+
+@if (count($ecoCards))
+<h3 class="rv-subhead">Ekosistem RINOVA <small>30 hari terakhir</small></h3>
+<div class="rv-kpis">
+    @foreach ($ecoCards as [$label, $icon, $route, $value, $note, $warn])
+    <a class="rv-kpi {{ $warn ? 'is-warn' : '' }}" href="{{ route($route) }}">
+        <span class="rv-kpi-icon"><i class="{{ $icon }}"></i></span>
+        <span class="rv-kpi-label">{{ $label }}</span>
+        <strong class="rv-kpi-value rv-kpi-value-sm">{{ $value }}</strong>
+        <small>{{ $note }}</small>
+    </a>
+    @endforeach
+</div>
+@endif
+
 <div class="rv-grid rv-grid-main">
 
     {{-- Grafik 30 hari --}}
@@ -285,6 +331,15 @@
     </div>
     @endcan
 </div>
+
+<style>
+.rv-subhead { font-size: 1rem; font-weight: 700; margin: 0.5rem 0 0.75rem; }
+.rv-subhead small { font-weight: 400; color: var(--text-muted); font-size: 0.8rem; margin-left: 0.4rem; }
+.rv-kpi-value-sm { font-size: 1.25rem; }
+.rv-health-bar { display: flex; gap: 0.6rem; align-items: center; padding: 0.7rem 1rem; border-radius: 10px; margin-bottom: 1rem; text-decoration: none; }
+.rv-health-bar.is-warn { background: rgba(245, 158, 11, 0.12); color: #B45309; }
+.rv-health-bar.is-fail { background: rgba(239, 68, 68, 0.12); color: #B91C1C; }
+</style>
 
 <p class="rv-footnote">Angka diperbarui otomatis setiap 2 menit. Terakhir dihitung @wib($generatedAt, 'H:i') WIB.</p>
 

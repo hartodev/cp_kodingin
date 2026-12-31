@@ -23,6 +23,9 @@ class Kernel extends ConsoleKernel
 
         // Kirim transaksi PPOB yang sudah dibayar dan cek yang masih diproses. W5.2
         $schedule->command('rinova:ppob --process')->everyMinute()->withoutOverlapping();
+
+        // Detak scheduler untuk pemeriksaan kesehatan (W9.1).
+        $schedule->call(fn () => \App\Support\HealthCheck::beat())->everyMinute()->name('rinova-heartbeat');
     }
 
     protected function commands(): void
