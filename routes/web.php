@@ -28,6 +28,14 @@ Route::post('/contact', [\App\Http\Controllers\Frontend\ContactController::class
 // Newsletter
 Route::post('/newsletter/subscribe', [\App\Http\Controllers\Frontend\NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
 
+// Halaman legal (W3.1) - juga dipakai untuk Play Store (privasi dan hapus akun)
+Route::get('/syarat', [\App\Http\Controllers\Frontend\LegalController::class, 'terms'])->name('legal.terms');
+Route::get('/privasi', [\App\Http\Controllers\Frontend\LegalController::class, 'privacy'])->name('legal.privacy');
+Route::get('/hapus-akun', [\App\Http\Controllers\Frontend\LegalController::class, 'deleteAccount'])->name('legal.delete-account');
+Route::redirect('/terms', '/syarat', 301);
+Route::redirect('/privacy', '/privasi', 301);
+Route::redirect('/privacy-policy', '/privasi', 301);
+
 // ============================================================
 // FRONTEND AUTH - USER (guest only)
 // ============================================================

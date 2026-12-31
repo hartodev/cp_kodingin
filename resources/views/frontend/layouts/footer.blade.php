@@ -75,6 +75,8 @@
                 <li>
                     <a href="{{ url('/contact') }}">Hubungi Kami</a>
                 </li>
+                <li><a href="{{ route('legal.terms') }}">Syarat &amp; Ketentuan</a></li>
+                <li><a href="{{ route('legal.privacy') }}">Kebijakan Privasi</a></li>
                 @php $email = \App\Models\Setting::get('site_email'); @endphp
                 @if($email)
                     <li><a href="mailto:{{ $email }}">{{ $email }}</a></li>

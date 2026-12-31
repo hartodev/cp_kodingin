@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     {{-- Frontend CSS --}}
-    <link rel="stylesheet" href="{{ asset('frontend/assets/css/frontend.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/assets/css/frontend.css') }}?v=w31">
 
     {{-- Brand RINOVA: favicon dan warna dari Pengaturan (W2.1) --}}
     @include('partials.brand-head')
@@ -62,7 +62,7 @@
     @include('frontend.layouts.footer')
 
     {{-- Frontend JS --}}
-    <script src="{{ asset('frontend/assets/js/frontend.js') }}"></script>
+    <script src="{{ asset('frontend/assets/js/frontend.js') }}?v=w31"></script>
 
     @stack('scripts')
 

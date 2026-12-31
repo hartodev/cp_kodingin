@@ -40,7 +40,14 @@ class SettingController extends Controller
         'google_analytics_id'  => 'nullable|string|max:50',
         'footer_copyright'     => 'nullable|string|max:255',
         'footer_description'   => 'nullable|string|max:500',
+        // Halaman legal (W3.1). Kosong = memakai teks bawaan.
+        'page_terms'           => 'nullable|string|max:30000',
+        'page_privacy'         => 'nullable|string|max:30000',
+        'page_delete_account'  => 'nullable|string|max:30000',
     ];
+
+    /** Isian halaman legal: tanggal berlaku diperbarui otomatis saat isinya berubah. */
+    public const LEGAL_FIELDS = ['page_terms', 'page_privacy', 'page_delete_account'];
 
     public function index()
     {
@@ -81,7 +88,11 @@ class SettingController extends Controller
         foreach (array_keys(self::TEXT_FIELDS) as $key) {
             if ($request->has($key)) {
                 $value = $data[$key] ?? null;
-                Setting::set($key, is_string($value) ? trim($value) : $value);
+                $value = is_string($value) ? trim($value) : $value;
+                if (in_array($key, self::LEGAL_FIELDS, true) && (string) $value !== (string) Setting::get($key, '')) {
+                    Setting::set($key . '_updated', $value ? Rinova::wib(now(), 'd F Y') : null);
+                }
+                Setting::set($key, $value);
             }
         }
 

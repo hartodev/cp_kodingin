@@ -84,6 +84,24 @@ final class Rinova
         ];
     }
 
+    /**
+     * Link WhatsApp (wa.me) dari Pengaturan: site_whatsapp, kalau kosong site_phone.
+     * Nomor 08xx otomatis menjadi 628xx. null kalau tidak ada nomor.
+     */
+    public static function whatsappUrl(?string $text = null): ?string
+    {
+        $raw = (string) (Setting::get('site_whatsapp') ?: Setting::get('site_phone') ?: '');
+        $digits = preg_replace('/\D+/', '', $raw) ?? '';
+        if ($digits === '') {
+            return null;
+        }
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        }
+
+        return 'https://wa.me/' . $digits . ($text ? '?text=' . rawurlencode($text) : '');
+    }
+
     /** URL lengkap untuk file di disk public (storage/...). */
     public static function publicUrl(?string $path): ?string
     {

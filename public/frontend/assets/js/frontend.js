@@ -1,12 +1,12 @@
 // ============================================================
-//  KodinginYuk — Frontend JS
+//  RINOVA - Frontend JS
 //  public/frontend/assets/js/frontend.js
 //  Diambil dari index.html original + extended untuk multi-page
 // ============================================================
 
 (function () {
 
-    // ── Particles ──────────────────────────────────────────────────
+    // -- Particles --------------------------------------------------
     const container = document.getElementById('particles');
     if (container) {
         for (let i = 0; i < 45; i++) {
@@ -23,7 +23,7 @@
         }
     }
 
-    // ── Scroll Reveal ──────────────────────────────────────────────
+    // -- Scroll Reveal ----------------------------------------------
     const obs = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
             if (e.isIntersecting) {
@@ -39,7 +39,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
 
-        // ── Navbar scroll effect ────────────────────────────────────
+        // -- Navbar scroll effect ------------------------------------
         const navbar = document.querySelector('.navbar');
         if (navbar) {
             window.addEventListener('scroll', function () {
@@ -47,7 +47,7 @@
             });
         }
 
-        // ── Mobile nav toggle ───────────────────────────────────────
+        // -- Mobile nav toggle ---------------------------------------
         const navToggle = document.getElementById('navToggle');
         const navMenu = document.getElementById('navMenu');
         if (navToggle && navMenu) {
@@ -62,18 +62,19 @@
             });
         }
 
-        // ── Active nav link ─────────────────────────────────────────
-        const currentPath = window.location.pathname;
+        // -- Active nav link -----------------------------------------
+        // W3.1: href berisi URL lengkap, jadi yang dibandingkan pathname-nya.
+        // (Kode lama memanggil url() yang tidak ada di JavaScript sehingga
+        //  semua skrip di bawahnya - newsletter, wishlist, keranjang - ikut berhenti.)
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
         document.querySelectorAll('.nav-link').forEach(function (link) {
-            const href = link.getAttribute('href') || '';
-            if (href !== '/' && href !== '#' && currentPath.startsWith(href)) {
-                link.classList.add('active');
-            } else if ((href === '/' || href === url('/')) && currentPath === '/') {
-                link.classList.add('active');
-            }
+            let path;
+            try { path = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/'; } catch (e) { return; }
+            const active = path === '/' ? currentPath === '/' : (currentPath === path || currentPath.startsWith(path + '/'));
+            link.classList.toggle('active', active);
         });
 
-        // ── Auto-hide flash alert ───────────────────────────────────
+        // -- Auto-hide flash alert -----------------------------------
         document.querySelectorAll('.flash-alert').forEach(function (alert) {
             setTimeout(function () {
                 alert.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
@@ -83,7 +84,7 @@
             }, 5000);
         });
 
-        // ── Newsletter form ajax ────────────────────────────────────
+        // -- Newsletter form ajax ------------------------------------
         const newsletterForm = document.getElementById('newsletterForm');
         if (newsletterForm) {
             newsletterForm.addEventListener('submit', function (e) {
@@ -123,7 +124,7 @@
             });
         }
 
-        // ── Wishlist toggle ajax ────────────────────────────────────
+        // -- Wishlist toggle ajax ------------------------------------
         document.querySelectorAll('[data-wishlist]').forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
@@ -145,7 +146,7 @@
             });
         });
 
-        // ── Cart add ajax ───────────────────────────────────────────
+        // -- Cart add ajax -------------------------------------------
         document.querySelectorAll('[data-add-cart]').forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.preventDefault();

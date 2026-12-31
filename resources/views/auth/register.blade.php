@@ -400,7 +400,8 @@
 
                 <p class="terms">
                     Dengan mendaftar kamu setuju dengan
-                    <a href="#">Syarat & Ketentuan</a> kami.
+                    <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener">Syarat &amp; Ketentuan</a>
+                    dan <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener">Kebijakan Privasi</a> kami.
                 </p>
             </form>
 

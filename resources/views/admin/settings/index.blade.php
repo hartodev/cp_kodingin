@@ -13,6 +13,7 @@
         'youtube' => ['YouTube', 'fab fa-youtube'],
         'seo' => ['SEO', 'fas fa-search'],
         'footer' => ['Footer', 'fas fa-shoe-prints'],
+        'legal' => ['Halaman Legal', 'fas fa-file-contract'],
         'email' => ['Email', 'fas fa-paper-plane'],
     ];
     $primary = $val('brand_primary_color') ?: '#F4C430';
@@ -278,6 +279,33 @@
                     rows="3" maxlength="500">{{ $val('footer_description') }}</textarea>
                 @error('footer_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
+        </div>
+    </section>
+
+    {{-- ================= HALAMAN LEGAL (W3.1) ================= --}}
+    <section class="rv-pane" data-pane="legal">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-file-contract"></i> Halaman legal</div>
+            <div class="rv-hint" style="margin-bottom:1rem;">
+                Kosongkan untuk memakai teks bawaan yang sudah disiapkan. Format sederhana tanpa HTML:
+                <code># Judul</code>, <code>## Sub judul</code>, baris diawali <code>- </code> untuk daftar, dan baris kosong untuk paragraf baru.
+                Tanggal "berlaku sejak" diperbarui otomatis setiap isinya diubah.
+            </div>
+            @foreach (['page_terms' => ['Syarat & Ketentuan', 'legal.terms'], 'page_privacy' => ['Kebijakan Privasi', 'legal.privacy'], 'page_delete_account' => ['Hapus Akun', 'legal.delete-account']] as $key => [$label, $route])
+                <div class="form-group">
+                    <label class="form-label">
+                        {{ $label }}
+                        <a href="{{ route($route) }}" target="_blank" rel="noopener" class="rv-muted" style="margin-left:0.5rem;">lihat halaman <i class="fas fa-external-link-alt"></i></a>
+                    </label>
+                    <textarea name="{{ $key }}" class="form-control @error($key) is-invalid @enderror" rows="8"
+                        placeholder="Kosong = teks bawaan">{{ $val($key) }}</textarea>
+                    @error($key) <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    @if (! empty($s[$key . '_updated']))
+                        <div class="rv-hint">Berlaku sejak {{ $s[$key . '_updated'] }}</div>
+                    @endif
+                </div>
+            @endforeach
+            <div class="rv-hint">Link untuk Play Console: Kebijakan Privasi <code>{{ route('legal.privacy') }}</code>, Hapus Akun <code>{{ route('legal.delete-account') }}</code>.</div>
         </div>
     </section>
 

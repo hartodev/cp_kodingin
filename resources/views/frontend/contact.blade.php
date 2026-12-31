@@ -18,7 +18,7 @@
                 {{-- Form Kontak --}}
                 <div class="reveal">
                     <div
-                        style="padding:2.5rem;background:rgba(255,255,255,0.04);border:1px solid rgba(244,196,48,0.15);border-radius:24px;">
+                        style="padding:2.5rem;background:rgba(255,255,255,0.04);border:1px solid color-mix(in srgb, var(--gold-primary) 15%, transparent);border-radius:24px;">
                         <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:0.5rem;">Kirim Pesan</h2>
                         <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:2rem;">Kami akan membalas
                             dalam 1x24 jam.</p>
@@ -84,9 +84,9 @@
                     <div style="display:flex;flex-direction:column;gap:1rem;margin-bottom:2rem;">
                         @if ($contactInfo['email'])
                             <div
-                                style="display:flex;align-items:center;gap:1rem;padding:1.2rem;background:rgba(255,255,255,0.03);border:1px solid rgba(244,196,48,0.1);border-radius:16px;">
+                                style="display:flex;align-items:center;gap:1rem;padding:1.2rem;background:rgba(255,255,255,0.03);border:1px solid color-mix(in srgb, var(--gold-primary) 10%, transparent);border-radius:16px;">
                                 <div
-                                    style="width:44px;height:44px;background:rgba(244,196,48,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold-primary);font-size:1.1rem;flex-shrink:0;">
+                                    style="width:44px;height:44px;background:color-mix(in srgb, var(--gold-primary) 10%, transparent);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold-primary);font-size:1.1rem;flex-shrink:0;">
                                     <i class="fas fa-envelope"></i>
                                 </div>
                                 <div>
@@ -101,9 +101,9 @@
 
                         @if ($contactInfo['phone'])
                             <div
-                                style="display:flex;align-items:center;gap:1rem;padding:1.2rem;background:rgba(255,255,255,0.03);border:1px solid rgba(244,196,48,0.1);border-radius:16px;">
+                                style="display:flex;align-items:center;gap:1rem;padding:1.2rem;background:rgba(255,255,255,0.03);border:1px solid color-mix(in srgb, var(--gold-primary) 10%, transparent);border-radius:16px;">
                                 <div
-                                    style="width:44px;height:44px;background:rgba(244,196,48,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold-primary);font-size:1.1rem;flex-shrink:0;">
+                                    style="width:44px;height:44px;background:color-mix(in srgb, var(--gold-primary) 10%, transparent);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold-primary);font-size:1.1rem;flex-shrink:0;">
                                     <i class="fas fa-phone"></i>
                                 </div>
                                 <div>
@@ -118,9 +118,9 @@
 
                         @if ($contactInfo['address'])
                             <div
-                                style="display:flex;align-items:center;gap:1rem;padding:1.2rem;background:rgba(255,255,255,0.03);border:1px solid rgba(244,196,48,0.1);border-radius:16px;">
+                                style="display:flex;align-items:center;gap:1rem;padding:1.2rem;background:rgba(255,255,255,0.03);border:1px solid color-mix(in srgb, var(--gold-primary) 10%, transparent);border-radius:16px;">
                                 <div
-                                    style="width:44px;height:44px;background:rgba(244,196,48,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold-primary);font-size:1.1rem;flex-shrink:0;">
+                                    style="width:44px;height:44px;background:color-mix(in srgb, var(--gold-primary) 10%, transparent);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold-primary);font-size:1.1rem;flex-shrink:0;">
                                     <i class="fas fa-map-marker-alt"></i>
                                 </div>
                                 <div>
@@ -142,9 +142,9 @@
                             <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
                                 @foreach ($socialLinks as $social)
                                     <a href="{{ $social->url }}" target="_blank" rel="noopener"
-                                        style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem 1rem;background:rgba(255,255,255,0.04);border:1px solid rgba(244,196,48,0.15);border-radius:50px;text-decoration:none;color:var(--text-secondary);font-size:0.85rem;transition:all 0.3s;"
+                                        style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem 1rem;background:rgba(255,255,255,0.04);border:1px solid color-mix(in srgb, var(--gold-primary) 15%, transparent);border-radius:50px;text-decoration:none;color:var(--text-secondary);font-size:0.85rem;transition:all 0.3s;"
                                         onmouseover="this.style.color='var(--gold-primary)';this.style.borderColor='var(--gold-primary)'"
-                                        onmouseout="this.style.color='var(--text-secondary)';this.style.borderColor='rgba(244,196,48,0.15)'">
+                                        onmouseout="this.style.color='var(--text-secondary)';this.style.borderColor='color-mix(in srgb, var(--gold-primary) 15%, transparent)'">
                                         <i class="fab {{ $social->icon }}"></i>
                                         {{ $social->platform }}
                                     </a>

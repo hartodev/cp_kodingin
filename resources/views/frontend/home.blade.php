@@ -1,235 +1,229 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Home')
-@section('title_suffix', \App\Models\Setting::get('site_tagline', 'Next Gen Learning'))
+@section('title', $brand['name'])
+@section('title_suffix', $brand['tagline'] ?: 'Ekosistem Digital')
+@section('meta_description', $brand['description'] ?: 'Belajar, bertransaksi, dan membangun aplikasi dalam satu ekosistem.')
+
+@php
+    // Isi tambahan per lini (W3.1). Nama dan tagline tetap dari Pengaturan > Lini RINOVA.
+    $lineInfo = [
+        'academy' => ['cta' => 'Lihat kursus', 'url' => url('/courses'), 'points' => ['Kursus pemrograman dan desain', 'Akses lewat subscribe YouTube atau QRIS', 'Sertifikat kelulusan']],
+        'pay' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Pulsa, paket data, token listrik', 'Bayar tagihan PLN, BPJS, PDAM', 'Pembayaran QRIS']],
+        'tech' => ['cta' => 'Konsultasi', 'url' => null, 'points' => ['Pembuatan aplikasi web dan mobile', 'Penawaran dan invoice resmi', 'Pantau progres proyek']],
+        'digital' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Template dan source code', 'E-book dan aset desain', 'Unduh langsung setelah bayar']],
+        'market' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Marketplace aplikasi siap pakai', 'Banyak seller terverifikasi', 'Transaksi aman']],
+    ];
+    $steps = [
+        ['01', 'fas fa-user-plus', 'Daftar gratis', 'Buat akun dengan email. Satu akun dipakai untuk semua layanan.'],
+        ['02', 'fas fa-compass', 'Pilih layanan', 'Ikuti kursus, beli produk digital, atau ajukan pembuatan aplikasi.'],
+        ['03', 'fas fa-rocket', 'Mulai jalan', 'Belajar, bertransaksi, dan pantau semuanya dari dashboard dan aplikasi.'],
+    ];
+    $waText = fn (string $line) => $whatsapp ? $whatsapp . '?text=' . rawurlencode("Halo {$brand['name']}, saya tertarik dengan {$line}.") : null;
+@endphp
 
 @section('content')
 
-    {{-- ═══════════════════════════════════════════════════════════
-     HERO
-══════════════════════════════════════════════════════════════ --}}
+    {{-- ======================= HERO ======================= --}}
     <section class="hero">
         <div class="hero-container">
-
-            {{-- Kiri: Text --}}
             <div class="hero-content reveal">
-                <div class="hero-eyebrow">Next-gen learning platform</div>
-                <h1>Master Skills<br>Next Level</h1>
+                <div class="hero-eyebrow">{{ $brand['name'] }} &middot; Ekosistem digital</div>
+                <h1>Tumbuh<br>bersama {{ $brand['name'] }}</h1>
                 <p class="hero-subtitle">
-                    Platform belajar paling modern dengan kurikulum terbaik.
-                    Transformasi karir kamu dalam hitungan minggu — gratis dengan subscribe YouTube kami.
+                    {{ $brand['description'] ?: 'Belajar skill digital, bayar kebutuhan harian, sampai membangun aplikasi untuk bisnismu, semuanya dalam satu tempat.' }}
                 </p>
                 <div class="hero-buttons">
-                    <a href="{{ url('/courses') }}" class="btn-gold">🚀 Mulai Sekarang</a>
-                    <a href="{{ url('/courses') }}" class="btn-outline">📚 Lihat Kursus</a>
+                    <a href="{{ url('/courses') }}" class="btn-gold"><i class="fas fa-graduation-cap"></i> Mulai belajar</a>
+                    @if ($whatsapp)
+                        <a href="{{ $waText('pembuatan aplikasi') }}" class="btn-outline" target="_blank" rel="noopener">
+                            <i class="fab fa-whatsapp"></i> Konsultasi aplikasi
+                        </a>
+                    @else
+                        <a href="{{ url('/contact') }}" class="btn-outline"><i class="fas fa-envelope"></i> Hubungi kami</a>
+                    @endif
                 </div>
             </div>
 
-            {{-- Kanan: Infinite scroll cards — persis index.html --}}
-            <div class="hero-visual reveal">
+            <div class="hero-visual reveal" aria-hidden="true">
                 <div class="cards-track">
-                    @php
-                        $heroCards = [
-                            [
-                                'icon' => '💻',
-                                'title' => 'Web Development',
-                                'text' => 'HTML, CSS, JS, React, Laravel<br>dari nol sampai mahir',
-                            ],
-                            [
-                                'icon' => '🤖',
-                                'title' => 'AI & Machine Learning',
-                                'text' => 'Python · TensorFlow · Deploy<br>Build real-world AI projects',
-                            ],
-                            [
-                                'icon' => '🎨',
-                                'title' => 'UI/UX Design',
-                                'text' => 'Figma · Prototyping · Research<br>Design responsif semua device',
-                            ],
-                            [
-                                'icon' => '📱',
-                                'title' => 'Mobile Development',
-                                'text' => 'Flutter · React Native<br>Apps untuk iOS & Android',
-                            ],
-                            [
-                                'icon' => '☁️',
-                                'title' => 'Cloud & DevOps',
-                                'text' => 'AWS · Docker · CI/CD<br>Infrastructure skala enterprise',
-                            ],
-                        ];
-                    @endphp
-
-                    {{-- Set 1 --}}
-                    @foreach ($heroCards as $card)
-                        <div class="floating-card">
-                            <span class="card-icon">{{ $card['icon'] }}</span>
-                            <div class="card-title">{{ $card['title'] }}</div>
-                            <div class="card-text">{!! $card['text'] !!}</div>
-                        </div>
-                    @endforeach
-
-                    {{-- Set 2 — seamless duplicate --}}
-                    @foreach ($heroCards as $card)
-                        <div class="floating-card">
-                            <span class="card-icon">{{ $card['icon'] }}</span>
-                            <div class="card-title">{{ $card['title'] }}</div>
-                            <div class="card-text">{!! $card['text'] !!}</div>
-                        </div>
-                    @endforeach
+                    @for ($round = 0; $round < 2; $round++)
+                        @foreach ($lines as $line)
+                            <div class="floating-card">
+                                <span class="card-icon"><i class="fas {{ $line['icon'] }}"></i></span>
+                                <div class="card-title">{{ $line['name'] }}</div>
+                                <div class="card-text">{{ $line['tagline'] }}</div>
+                                @unless ($line['enabled'])
+                                    <span class="rv-soon">Segera</span>
+                                @endunless
+                            </div>
+                        @endforeach
+                    @endfor
                 </div>
             </div>
-
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════════════════════════════
-     STATS
-══════════════════════════════════════════════════════════════ --}}
+    {{-- ======================= ANGKA ======================= --}}
     <section class="stats">
         <div class="stats-container">
             <div class="stat-card reveal">
-                <span class="stat-number">{{ number_format($stats['total_enrollments']) }}+</span>
-                <div class="stat-label">Active Learners</div>
+                <span class="stat-number">{{ number_format($stats['total_enrollments'], 0, ',', '.') }}</span>
+                <div class="stat-label">Akses kursus aktif</div>
             </div>
             <div class="stat-card reveal">
-                <span class="stat-number">{{ $stats['total_courses'] }}+</span>
-                <div class="stat-label">Total Kursus</div>
+                <span class="stat-number">{{ $stats['total_courses'] }}</span>
+                <div class="stat-label">Kursus tersedia</div>
             </div>
             <div class="stat-card reveal">
-                <span class="stat-number">4.9★</span>
-                <div class="stat-label">Rating</div>
+                <span class="stat-number">{{ $stats['rating'] ? number_format($stats['rating'], 1, ',', '.') : $stats['total_categories'] }}</span>
+                <div class="stat-label">{{ $stats['rating'] ? 'Rating rata-rata' : 'Kategori belajar' }}</div>
             </div>
             <div class="stat-card reveal">
-                <span class="stat-number">100%</span>
-                <div class="stat-label">Gratis Akses</div>
+                <span class="stat-number">{{ $stats['lines_active'] }}/{{ $stats['lines_total'] }}</span>
+                <div class="stat-label">Layanan aktif</div>
             </div>
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════════════════════════════
-     KURSUS UNGGULAN — sama persis layout index.html
-══════════════════════════════════════════════════════════════ --}}
-    <section class="courses">
-        <div class="section-header reveal">
-            <h2 class="section-title">Kursus Unggulan</h2>
-            <p class="section-sub">Belajar dari materi berkualitas, akses gratis dengan subscribe YouTube kami</p>
-        </div>
-
-        <div class="courses-grid">
-            @foreach ($featuredCourses->take(3) as $i => $course)
-                <div class="course-row reveal {{ $i % 2 !== 0 ? 'style=direction:rtl;' : '' }}">
-
-                    <div class="course-main {{ $i % 2 !== 0 ? 'style=direction:ltr;' : '' }}">
-                        <div class="course-tag">{{ $course->category->name ?? 'Kursus' }}</div>
-                        <h3 class="course-title">{{ $course->title }}</h3>
-
-                        <div class="course-features">
-                            @if ($course->duration)
-                                <div class="feature">
-                                    <div class="feature-icon"><i class="fas fa-clock"></i></div>
-                                    <span>{{ $course->duration }}</span>
-                                </div>
-                            @endif
-                            <div class="feature">
-                                <div class="feature-icon"><i class="fas fa-users"></i></div>
-                                <span>{{ number_format($course->enrollments_count) }} siswa terdaftar</span>
-                            </div>
-                            @if ($course->certificate)
-                                <div class="feature">
-                                    <div class="feature-icon"><i class="fas fa-certificate"></i></div>
-                                    <span>Sertifikat Kelulusan</span>
-                                </div>
-                            @endif
-                            <div class="feature">
-                                <div class="feature-icon"><i class="fab fa-youtube" style="color:#EF4444;"></i></div>
-                                <span>Gratis — Subscribe YouTube kami</span>
-                            </div>
-                        </div>
-
-                        <div class="course-price">GRATIS</div>
-
-                        <a href="{{ url('/courses/' . $course->slug) }}" class="btn-gold">
-                            Lihat Kursus <i class="fas fa-arrow-right" style="margin-left:0.4rem;"></i>
-                        </a>
-                    </div>
-
-                    <div class="course-image {{ $i % 2 !== 0 ? 'style=direction:ltr;' : '' }}">
-                        @if ($course->thumbnail)
-                            <img src="{{ asset('storage/' . $course->thumbnail) }}"
-                                style="width:100%;height:100%;object-fit:cover;border-radius:24px;">
-                        @else
-                            {{ ['💻', '🤖', '🎨', '📱', '☁️'][$i % 5] }}
-                        @endif
-                    </div>
-
-                </div>
-            @endforeach
-        </div>
-
-        <div style="text-align:center;margin-top:4rem;">
-            <a href="{{ url('/courses') }}" class="btn-outline">
-                Lihat Semua Kursus <i class="fas fa-arrow-right" style="margin-left:0.4rem;"></i>
-            </a>
-        </div>
-    </section>
-
-    {{-- ═══════════════════════════════════════════════════════════
-     CARA KERJA
-══════════════════════════════════════════════════════════════ --}}
-    <section style="padding:8rem 3rem;position:relative;z-index:2;">
-        <div style="max-width:1200px;margin:0 auto;">
+    {{-- ======================= LINI ======================= --}}
+    <section class="rv-section" id="layanan">
+        <div class="rv-container">
             <div class="section-header reveal">
-                <span class="section-eyebrow">Cara Kerja</span>
-                <h2 class="section-title">Semudah 3 Langkah</h2>
-                <p class="section-sub">Akses semua kursus premium secara gratis</p>
+                <span class="section-eyebrow">Layanan</span>
+                <h2 class="section-title">Satu ekosistem, lima layanan</h2>
+                <p class="section-sub">Mulai dari yang kamu butuhkan sekarang. Layanan lain menyusul bertahap.</p>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;" class="reveal">
-                @foreach ([['num' => '01', 'icon' => 'fa-book', 'title' => 'Pilih Kursus', 'desc' => 'Browse semua kursus yang tersedia dan pilih sesuai minatmu.'], ['num' => '02', 'icon' => 'fab fa-youtube', 'title' => 'Subscribe YouTube', 'desc' => 'Subscribe channel YouTube kami dan upload screenshot sebagai bukti.'], ['num' => '03', 'icon' => 'fa-graduation-cap', 'title' => 'Belajar Gratis', 'desc' => 'Setelah verifikasi, akses penuh ke semua materi kursus pilihanmu.']] as $step)
-                    <div style="text-align:center;padding:2.5rem;background:rgba(255,255,255,0.03);border:1px solid rgba(244,196,48,0.1);border-radius:24px;transition:transform 0.3s,border-color 0.3s;"
-                        onmouseover="this.style.transform='translateY(-6px)';this.style.borderColor='rgba(244,196,48,0.3)'"
-                        onmouseout="this.style.transform='';this.style.borderColor='rgba(244,196,48,0.1)'">
-                        <div
-                            style="font-size:0.7rem;font-weight:800;letter-spacing:2px;color:rgba(244,196,48,0.5);margin-bottom:1rem;">
-                            {{ $step['num'] }}</div>
-                        <div
-                            style="width:60px;height:60px;background:rgba(244,196,48,0.1);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:1.4rem;color:var(--gold-primary);">
-                            <i
-                                class="{{ str_starts_with($step['icon'], 'fab') ? $step['icon'] : 'fas ' . $step['icon'] }}"></i>
+            <div class="rv-lines-grid">
+                @foreach ($lines as $key => $line)
+                    @php
+                        $info = $lineInfo[$key] ?? ['cta' => 'Lihat', 'url' => null, 'points' => []];
+                        // Hanya lini yang sudah punya halaman yang diberi tombol buka (Academy dulu).
+                        $url = $line['enabled'] ? $info['url'] : null;
+                        $wa = ! $line['enabled'] || $key === 'tech' ? $waText($line['name']) : null;
+                    @endphp
+                    <div class="rv-line-card reveal {{ $line['enabled'] ? '' : 'is-soon' }}">
+                        <div class="rv-line-head">
+                            <span class="rv-line-icon"><i class="fas {{ $line['icon'] }}"></i></span>
+                            @if ($line['enabled'])
+                                <span class="rv-pill rv-pill-on">Aktif</span>
+                            @else
+                                <span class="rv-pill">Segera</span>
+                            @endif
                         </div>
-                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.8rem;">{{ $step['title'] }}</h3>
-                        <p style="font-size:0.88rem;color:var(--text-secondary);line-height:1.6;">{{ $step['desc'] }}</p>
+                        <h3>{{ $line['name'] }}</h3>
+                        <p>{{ $line['tagline'] }}</p>
+                        @if ($info['points'])
+                            <ul>
+                                @foreach ($info['points'] as $point)
+                                    <li><i class="fas fa-check"></i> {{ $point }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        <div class="rv-line-foot">
+                            @if ($url)
+                                <a href="{{ $url }}" class="btn-gold">{{ $info['cta'] }} <i class="fas fa-arrow-right"></i></a>
+                            @endif
+                            @if ($wa)
+                                <a href="{{ $wa }}" class="btn-ghost" target="_blank" rel="noopener">
+                                    <i class="fab fa-whatsapp"></i> {{ $line['enabled'] ? 'Konsultasi' : 'Kabari saya' }}
+                                </a>
+                            @elseif (! $url)
+                                <span class="rv-muted-text">Segera hadir</span>
+                            @endif
+                        </div>
                     </div>
                 @endforeach
             </div>
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════════════════════════════
-     KATEGORI
-══════════════════════════════════════════════════════════════ --}}
-    @if ($categories->count())
-        <section style="padding:0 3rem 8rem;position:relative;z-index:2;">
-            <div style="max-width:1200px;margin:0 auto;">
+    {{-- ======================= KURSUS UNGGULAN ======================= --}}
+    @if ($featuredCourses->count())
+        <section class="rv-section rv-section-alt">
+            <div class="rv-container">
                 <div class="section-header reveal">
-                    <span class="section-eyebrow">Topik Belajar</span>
-                    <h2 class="section-title">Kategori Kursus</h2>
+                    <span class="section-eyebrow">{{ $lines['academy']['name'] ?? 'Academy' }}</span>
+                    <h2 class="section-title">Kursus unggulan</h2>
+                    <p class="section-sub">Materi terstruktur dari dasar sampai siap kerja.</p>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;"
-                    class="reveal">
-                    @foreach ($categories as $cat)
-                        <a href="{{ url('/courses?category=' . $cat->slug) }}"
-                            style="display:block;text-align:center;padding:1.5rem 1rem;background:rgba(255,255,255,0.03);border:1px solid rgba(244,196,48,0.1);border-radius:16px;text-decoration:none;color:inherit;transition:all 0.3s;"
-                            onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='rgba(244,196,48,0.3)';this.style.background='rgba(244,196,48,0.06)'"
-                            onmouseout="this.style.transform='';this.style.borderColor='rgba(244,196,48,0.1)';this.style.background='rgba(255,255,255,0.03)'">
-                            @if ($cat->icon)
-                                <i class="fas {{ $cat->icon }}"
-                                    style="font-size:1.8rem;color:var(--gold-primary);margin-bottom:0.8rem;display:block;"></i>
-                            @else
-                                <div style="font-size:1.8rem;margin-bottom:0.8rem;">📚</div>
-                            @endif
-                            <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.3rem;">{{ $cat->name }}</div>
-                            <div style="font-size:0.75rem;color:var(--text-secondary);">{{ $cat->courses_count }} kursus
+
+                <div class="rv-course-grid">
+                    @foreach ($featuredCourses as $course)
+                        <a href="{{ url('/courses/' . $course->slug) }}" class="course-card reveal">
+                            <div class="course-card-img">
+                                @if ($course->thumbnail)
+                                    <img src="{{ asset('storage/' . $course->thumbnail) }}" alt="{{ $course->title }}" loading="lazy"
+                                        style="width:100%;height:100%;object-fit:cover;">
+                                @else
+                                    <i class="fas fa-book-open" style="color:var(--gold-primary);"></i>
+                                @endif
                             </div>
+                            <div class="course-card-body">
+                                <span class="course-card-category">{{ $course->category->name ?? 'Kursus' }}</span>
+                                <div class="course-card-title">{{ $course->title }}</div>
+                                <div class="course-card-meta">
+                                    @if ($course->level)
+                                        <span><i class="fas fa-signal"></i> {{ $course->level->name }}</span>
+                                    @endif
+                                    @if ($course->duration)
+                                        <span><i class="fas fa-clock"></i> {{ $course->duration }}</span>
+                                    @endif
+                                    @if ($course->certificate)
+                                        <span><i class="fas fa-certificate"></i> Sertifikat</span>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="course-card-footer">
+                                <span class="rv-muted-text"><i class="fas fa-users"></i> {{ number_format($course->enrollments_count, 0, ',', '.') }} siswa</span>
+                                <span class="rv-muted-text"><i class="fas fa-star" style="color:var(--gold-primary);"></i>
+                                    {{ number_format($course->reviews_avg_rating ?? 0, 1, ',', '.') }}</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+
+                <div class="rv-center">
+                    <a href="{{ url('/courses') }}" class="btn-outline">Lihat semua kursus <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ======================= CARA KERJA ======================= --}}
+    <section class="rv-section">
+        <div class="rv-container">
+            <div class="section-header reveal">
+                <span class="section-eyebrow">Cara kerja</span>
+                <h2 class="section-title">Mulai dalam 3 langkah</h2>
+            </div>
+            <div class="rv-steps">
+                @foreach ($steps as [$num, $icon, $title, $desc])
+                    <div class="rv-step reveal">
+                        <div class="rv-step-num">{{ $num }}</div>
+                        <div class="rv-step-icon"><i class="{{ $icon }}"></i></div>
+                        <h3>{{ $title }}</h3>
+                        <p>{{ $desc }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ======================= KATEGORI ======================= --}}
+    @if ($categories->count())
+        <section class="rv-section rv-section-tight">
+            <div class="rv-container">
+                <div class="section-header reveal">
+                    <span class="section-eyebrow">Topik belajar</span>
+                    <h2 class="section-title">Kategori kursus</h2>
+                </div>
+                <div class="rv-cat-grid reveal">
+                    @foreach ($categories as $cat)
+                        <a href="{{ url('/courses?category=' . $cat->slug) }}" class="rv-cat">
+                            <i class="fas {{ $cat->icon ?: 'fa-book' }}"></i>
+                            <strong>{{ $cat->name }}</strong>
+                            <small>{{ $cat->courses_count }} kursus</small>
                         </a>
                     @endforeach
                 </div>
@@ -237,126 +231,78 @@
         </section>
     @endif
 
-    {{-- ═══════════════════════════════════════════════════════════
-     TESTIMONI
-══════════════════════════════════════════════════════════════ --}}
+    {{-- ======================= TESTIMONI ======================= --}}
     @if ($testimonials->count())
-        <section style="padding:0 3rem 8rem;position:relative;z-index:2;">
-            <div style="max-width:1200px;margin:0 auto;">
+        <section class="rv-section rv-section-tight">
+            <div class="rv-container">
                 <div class="section-header reveal">
                     <span class="section-eyebrow">Testimoni</span>
-                    <h2 class="section-title">Kata Mereka</h2>
-                    <p class="section-sub">Ribuan siswa sudah membuktikannya</p>
+                    <h2 class="section-title">Kata mereka</h2>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;"
-                    class="reveal">
+                <div class="rv-testi-grid">
                     @foreach ($testimonials as $t)
-                        <div
-                            style="padding:2rem;background:rgba(255,255,255,0.03);border:1px solid rgba(244,196,48,0.1);border-radius:20px;">
-                            {{-- Bintang --}}
-                            <div style="margin-bottom:1rem;">
-                                @for ($i = 1; $i <= 5; $i++)
-                                    <i class="fas fa-star"
-                                        style="color:{{ $i <= $t->rating ? 'var(--gold-primary)' : 'rgba(255,255,255,0.1)' }};font-size:0.85rem;"></i>
+                        <figure class="rv-testi reveal">
+                            <div class="stars">
+                                @for ($s = 1; $s <= 5; $s++)
+                                    <i class="fas fa-star {{ $s <= (int) $t->rating ? '' : 'empty' }}"></i>
                                 @endfor
                             </div>
-                            <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1.2rem;">
-                                "{{ $t->review }}"
-                            </p>
-                            <div style="display:flex;align-items:center;gap:0.8rem;">
+                            <blockquote>{{ $t->review }}</blockquote>
+                            <figcaption>
                                 @if ($t->image)
-                                    <img src="{{ asset('storage/' . $t->image) }}"
-                                        style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+                                    <img src="{{ asset('storage/' . $t->image) }}" alt="{{ $t->name }}" loading="lazy">
                                 @else
-                                    <div
-                                        style="width:40px;height:40px;background:linear-gradient(135deg,var(--gold-primary),var(--gold-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--dark-1);font-size:0.85rem;">
-                                        {{ strtoupper(substr($t->name, 0, 2)) }}
-                                    </div>
+                                    <span class="rv-avatar-txt">{{ strtoupper(mb_substr($t->name, 0, 2)) }}</span>
                                 @endif
-                                <div>
-                                    <div style="font-weight:700;font-size:0.9rem;">{{ $t->name }}</div>
-                                    @if ($t->title)
-                                        <div style="font-size:0.78rem;color:var(--text-secondary);">{{ $t->title }}
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
+                                <span>
+                                    <strong>{{ $t->name }}</strong>
+                                    @if ($t->title) <small>{{ $t->title }}</small> @endif
+                                </span>
+                            </figcaption>
+                        </figure>
                     @endforeach
                 </div>
             </div>
         </section>
     @endif
 
-    {{-- ═══════════════════════════════════════════════════════════
-     FAQ
-══════════════════════════════════════════════════════════════ --}}
+    {{-- ======================= FAQ ======================= --}}
     @if ($faqs->count())
-        <section style="padding:0 3rem 8rem;position:relative;z-index:2;">
-            <div style="max-width:800px;margin:0 auto;">
+        <section class="rv-section rv-section-tight">
+            <div class="rv-container rv-narrow">
                 <div class="section-header reveal">
                     <span class="section-eyebrow">FAQ</span>
-                    <h2 class="section-title">Pertanyaan Umum</h2>
+                    <h2 class="section-title">Pertanyaan umum</h2>
                 </div>
-                <div class="reveal">
-                    @foreach ($faqs as $i => $faq)
-                        <div
-                            style="border:1px solid rgba(244,196,48,0.1);border-radius:16px;margin-bottom:0.8rem;overflow:hidden;">
-                            <button onclick="toggleFaq({{ $i }})"
-                                style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:1.3rem 1.5rem;background:rgba(255,255,255,0.03);border:none;color:#fff;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;text-align:left;">
-                                {{ $faq->question }}
-                                <i class="fas fa-chevron-down faq-icon-{{ $i }}"
-                                    style="transition:transform 0.3s;flex-shrink:0;margin-left:1rem;color:var(--gold-primary);"></i>
-                            </button>
-                            <div id="faq-{{ $i }}"
-                                style="display:none;padding:0 1.5rem 1.3rem;font-size:0.9rem;color:var(--text-secondary);line-height:1.7;">
-                                {{ $faq->answer }}
-                            </div>
-                        </div>
+                <div class="rv-faq reveal">
+                    @foreach ($faqs as $faq)
+                        <details>
+                            <summary>{{ $faq->question }} <i class="fas fa-chevron-down"></i></summary>
+                            <div>{!! nl2br(e($faq->answer)) !!}</div>
+                        </details>
                     @endforeach
                 </div>
             </div>
         </section>
     @endif
 
-    {{-- ═══════════════════════════════════════════════════════════
-     CTA
-══════════════════════════════════════════════════════════════ --}}
-    <section style="padding:0 3rem 8rem;position:relative;z-index:2;">
-        <div style="max-width:800px;margin:0 auto;text-align:center;padding:5rem 3rem;background:rgba(244,196,48,0.05);border:1px solid rgba(244,196,48,0.15);border-radius:32px;"
-            class="reveal">
-            <div class="section-eyebrow">Mulai Sekarang</div>
-            <h2 class="section-title">Siap Upgrade Skills Kamu?</h2>
-            <p class="section-sub" style="margin:0 auto 2.5rem;">
-                Daftar gratis, pilih kursus, subscribe YouTube kami, dan mulai belajar hari ini.
-            </p>
-            @auth
-                <a href="{{ route('user.dashboard') }}" class="btn-gold">
-                    <i class="fas fa-tachometer-alt"></i> Ke Dashboard
-                </a>
-            @else
-                <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
-                    <a href="{{ route('auth.register') }}" class="btn-gold">
-                        <i class="fas fa-rocket"></i> Daftar Gratis
-                    </a>
-                    <a href="{{ url('/courses') }}" class="btn-outline">
-                        Lihat Kursus
-                    </a>
+    {{-- ======================= CTA ======================= --}}
+    <section class="rv-section rv-section-tight">
+        <div class="rv-container rv-narrow">
+            <div class="rv-cta-box reveal">
+                <span class="section-eyebrow">Mulai sekarang</span>
+                <h2 class="section-title">Siap tumbuh bersama {{ $brand['name'] }}?</h2>
+                <p class="section-sub">Daftar gratis dan pilih layanan yang kamu butuhkan.</p>
+                <div class="rv-cta-buttons">
+                    @auth
+                        <a href="{{ route('user.dashboard') }}" class="btn-gold"><i class="fas fa-tachometer-alt"></i> Ke dashboard</a>
+                    @else
+                        <a href="{{ route('auth.register') }}" class="btn-gold"><i class="fas fa-user-plus"></i> Daftar gratis</a>
+                        <a href="{{ url('/courses') }}" class="btn-outline">Lihat kursus</a>
+                    @endauth
                 </div>
-            @endauth
+            </div>
         </div>
     </section>
 
 @endsection
-
-@push('scripts')
-    <script>
-        function toggleFaq(i) {
-            const el = document.getElementById('faq-' + i);
-            const icon = document.querySelector('.faq-icon-' + i);
-            const open = el.style.display === 'block';
-            el.style.display = open ? 'none' : 'block';
-            icon.style.transform = open ? '' : 'rotate(180deg)';
-        }
-    </script>
-@endpush
