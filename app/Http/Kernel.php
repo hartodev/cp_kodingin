@@ -36,6 +36,8 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            // Catat aksi admin (POST/PUT/PATCH/DELETE di rute admin.*) ke activity_logs (W0.4).
+            \App\Http\Middleware\LogAdminActivity::class,
         ],
 
         'api' => [

@@ -11,6 +11,9 @@ class Kernel extends ConsoleKernel
     {
         // Hapus token Sanctum yang sudah kedaluwarsa lebih dari 24 jam.
         $schedule->command('sanctum:prune-expired --hours=24')->daily();
+
+        // Hapus catatan aktivitas admin yang lebih tua dari 365 hari.
+        $schedule->command('rinova:audit --prune=365')->dailyAt('02:30');
     }
 
     protected function commands(): void

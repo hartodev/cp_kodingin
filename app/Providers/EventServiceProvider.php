@@ -21,6 +21,15 @@ class EventServiceProvider extends ServiceProvider
     ];
 
     /**
+     * Pencatat login, logout, dan login gagal staf ke activity_logs (W0.4).
+     *
+     * @var array<int, class-string>
+     */
+    protected $subscribe = [
+        \App\Listeners\LogAuthActivity::class,
+    ];
+
+    /**
      * Register any events for your application.
      */
     public function boot(): void

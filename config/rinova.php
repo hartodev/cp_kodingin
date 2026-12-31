@@ -66,4 +66,21 @@ return [
         ],
     ],
 
+    /*
+    | Penomoran dokumen otomatis (App\Support\DocumentNumber).
+    | Token format: {Y} tahun, {y} tahun 2 digit, {m} bulan, {d} tanggal,
+    |               {seq:N} nomor urut N digit.
+    | reset: monthly | daily | yearly | never  (dihitung dalam waktu WIB)
+    | Tipe yang tidak terdaftar memakai format "TIPE/{Y}/{m}/{seq:4}" bulanan.
+    */
+    'documents' => [
+        'INV'  => ['format' => 'INV/{Y}/{m}/{seq:4}',  'reset' => 'monthly', 'label' => 'Invoice'],
+        'PAY'  => ['format' => 'PAY/{Y}{m}{d}/{seq:5}', 'reset' => 'daily',   'label' => 'Pembayaran'],
+        'ORD'  => ['format' => 'ORD/{Y}/{m}/{seq:4}',  'reset' => 'monthly', 'label' => 'Order'],
+        'QUO'  => ['format' => 'QUO/{Y}/{m}/{seq:4}',  'reset' => 'monthly', 'label' => 'Penawaran'],
+        'PPOB' => ['format' => 'PPOB/{Y}{m}{d}/{seq:5}', 'reset' => 'daily',  'label' => 'Transaksi PPOB'],
+        'WD'   => ['format' => 'WD/{Y}/{m}/{seq:4}',   'reset' => 'monthly', 'label' => 'Penarikan dana'],
+        'REF'  => ['format' => 'REF/{Y}/{m}/{seq:4}',  'reset' => 'monthly', 'label' => 'Refund'],
+    ],
+
 ];

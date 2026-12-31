@@ -33,5 +33,10 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('wib', function (string $expression) {
             return "<?php echo e(\\App\\Support\\Rinova::wib({$expression})); ?>";
         });
+
+        // @rupiah($jumlah) -> "Rp 1.250.000"
+        Blade::directive('rupiah', function (string $expression) {
+            return "<?php echo e(\\App\\Support\\Money::format({$expression})); ?>";
+        });
     }
 }
