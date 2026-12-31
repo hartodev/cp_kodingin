@@ -272,6 +272,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('roles/{role}', [\App\Http\Controllers\Admin\RoleController::class, 'update'])->name('roles.update');
         });
 
+        // -- Audit log (W1.5): izin auditlog.lihat --------------------
+        Route::middleware('permission:auditlog.lihat')->group(function () {
+            Route::get('audit-logs', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
+            Route::get('audit-logs/export', [\App\Http\Controllers\Admin\AuditLogController::class, 'export'])->middleware('throttle:10,1')->name('audit-logs.export');
+            Route::get('audit-logs/{activityLog}', [\App\Http\Controllers\Admin\AuditLogController::class, 'show'])->whereNumber('activityLog')->name('audit-logs.show');
+        });
+
         // -- Enrollment ----------------------------------------------
         Route::middleware('permission:academy.kelola')->group(function () {
             Route::resource('enrollments', \App\Http\Controllers\Admin\EnrollmentController::class)->only(['index', 'show', 'destroy']);

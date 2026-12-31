@@ -58,6 +58,7 @@ final class AdminMenu
             ['title' => 'Sistem', 'items' => [
                 ['label' => 'Pengguna', 'icon' => 'fas fa-users', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'can' => 'pengguna.lihat'],
                 ['label' => 'Peran & Izin', 'icon' => 'fas fa-key', 'route' => 'admin.roles.index', 'active' => 'admin.roles.*', 'can' => 'peran.kelola'],
+                ['label' => 'Audit Log', 'icon' => 'fas fa-history', 'route' => 'admin.audit-logs.index', 'active' => 'admin.audit-logs.*', 'can' => 'auditlog.lihat'],
                 ['label' => 'Pengaturan', 'icon' => 'fas fa-cog', 'route' => 'admin.settings.index', 'active' => 'admin.settings.*', 'can' => 'pengaturan.kelola'],
             ]],
         ];

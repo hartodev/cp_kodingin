@@ -417,3 +417,18 @@ a.rv-tab { text-decoration: none; }
 .rv-perm { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.3rem 0; font-size: 0.82rem; cursor: pointer; }
 .rv-perm input { margin-top: 2px; accent-color: var(--rv-primary); }
 .rv-perm.is-locked { cursor: default; opacity: 0.75; }
+
+/* ============================================================
+   Audit log (W1.5)
+   ============================================================ */
+.rv-filter .rv-date { max-width: 160px; color-scheme: dark; }
+.rv-push-right { margin-left: auto; }
+.rv-break { word-break: break-all; }
+.rv-json {
+    max-height: 420px; overflow: auto; margin: 0 0 0.6rem;
+    padding: 1rem; border-radius: 10px;
+    background: rgba(0, 0, 0, 0.35); border: 1px solid var(--rv-line);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; line-height: 1.5;
+    color: #D1FAE5; white-space: pre-wrap; word-break: break-word;
+}
+.card .rv-list .rv-row { padding: 0.6rem 0; }
