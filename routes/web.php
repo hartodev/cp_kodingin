@@ -35,6 +35,13 @@ Route::get('/hapus-akun', [\App\Http\Controllers\Frontend\LegalController::class
 
 // Rinova Pay (W5.2): pintu masuk publik -> halaman beli di dashboard (login).
 Route::get('/pay', [\App\Http\Controllers\User\PpobController::class, 'home'])->name('pay.home');
+
+// Rinova Tech (W6.1): layanan + konsultasi, dan penawaran untuk klien (link rahasia).
+Route::get('/tech', [\App\Http\Controllers\Frontend\TechController::class, 'index'])->name('tech.index');
+Route::post('/tech', [\App\Http\Controllers\Frontend\TechController::class, 'store'])->middleware('throttle:5,1')->name('tech.store');
+Route::get('/tech/quotation/{token}', [\App\Http\Controllers\Frontend\TechController::class, 'quotation'])->middleware('throttle:60,1')->name('tech.quotation');
+Route::post('/tech/quotation/{token}/accept', [\App\Http\Controllers\Frontend\TechController::class, 'accept'])->middleware('throttle:10,1')->name('tech.quotation.accept');
+Route::post('/tech/quotation/{token}/reject', [\App\Http\Controllers\Frontend\TechController::class, 'reject'])->middleware('throttle:10,1')->name('tech.quotation.reject');
 Route::redirect('/terms', '/syarat', 301);
 Route::redirect('/privacy', '/privasi', 301);
 Route::redirect('/privacy-policy', '/privasi', 301);
@@ -330,6 +337,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:keuangan.kelola')->group(function () {
             Route::post('payments/test', [\App\Http\Controllers\Admin\PaymentController::class, 'test'])->middleware('throttle:10,1')->name('payments.test');
             Route::post('payments/{payment}/check', [\App\Http\Controllers\Admin\PaymentController::class, 'check'])->whereNumber('payment')->middleware('throttle:20,1')->name('payments.check');
+        });
+
+        // -- Rinova Tech (W6.1): izin tech.kelola --------------------------
+        Route::middleware('permission:tech.kelola')->prefix('tech')->name('tech.')->group(function () {
+            Route::get('leads', [\App\Http\Controllers\Admin\TechLeadController::class, 'index'])->name('leads.index');
+            Route::get('leads/{lead}', [\App\Http\Controllers\Admin\TechLeadController::class, 'show'])->whereNumber('lead')->name('leads.show');
+            Route::patch('leads/{lead}', [\App\Http\Controllers\Admin\TechLeadController::class, 'update'])->whereNumber('lead')->name('leads.update');
+            Route::post('leads/{lead}/quote', [\App\Http\Controllers\Admin\TechLeadController::class, 'quote'])->whereNumber('lead')->name('leads.quote');
+
+            Route::get('quotations', [\App\Http\Controllers\Admin\TechQuotationController::class, 'index'])->name('quotations.index');
+            Route::get('quotations/create', [\App\Http\Controllers\Admin\TechQuotationController::class, 'create'])->name('quotations.create');
+            Route::post('quotations', [\App\Http\Controllers\Admin\TechQuotationController::class, 'store'])->name('quotations.store');
+            Route::get('quotations/{quotation}', [\App\Http\Controllers\Admin\TechQuotationController::class, 'show'])->whereNumber('quotation')->name('quotations.show');
+            Route::get('quotations/{quotation}/edit', [\App\Http\Controllers\Admin\TechQuotationController::class, 'edit'])->whereNumber('quotation')->name('quotations.edit');
+            Route::put('quotations/{quotation}', [\App\Http\Controllers\Admin\TechQuotationController::class, 'update'])->whereNumber('quotation')->name('quotations.update');
+            Route::post('quotations/{quotation}/send', [\App\Http\Controllers\Admin\TechQuotationController::class, 'send'])->whereNumber('quotation')->name('quotations.send');
+            Route::delete('quotations/{quotation}', [\App\Http\Controllers\Admin\TechQuotationController::class, 'destroy'])->whereNumber('quotation')->name('quotations.destroy');
         });
 
         // -- Rinova Pay (W5.1): izin pay.kelola ---------------------------

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Contact;
+use App\Models\TechLead;
 use App\Models\YoutubeVerification;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -41,16 +42,26 @@ final class AdminBadges
         }
     }
 
-    /** @return array{verifications:int, contacts:int} */
+    private static function safeCount(callable $fn): int
+    {
+        try {
+            return (int) $fn();
+        } catch (Throwable) {
+            return 0; // tabel belum ada (sebelum migrate)
+        }
+    }
+
+    /** @return array{verifications:int, contacts:int, tech_leads:int} */
     private static function count(): array
     {
         try {
             return [
                 'verifications' => YoutubeVerification::where('status', 'pending')->count(),
                 'contacts' => Contact::where('is_read', false)->count(),
+                'tech_leads' => self::safeCount(fn () => TechLead::where('status', 'new')->count()),
             ];
         } catch (Throwable) {
-            return ['verifications' => 0, 'contacts' => 0];
+            return ['verifications' => 0, 'contacts' => 0, 'tech_leads' => 0];
         }
     }
 }

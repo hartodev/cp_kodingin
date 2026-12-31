@@ -8,8 +8,8 @@
     // Isi tambahan per lini (W3.1). Nama dan tagline tetap dari Pengaturan > Lini RINOVA.
     $lineInfo = [
         'academy' => ['cta' => 'Lihat kursus', 'url' => url('/courses'), 'points' => ['Kursus pemrograman dan desain', 'Akses lewat subscribe YouTube atau QRIS', 'Sertifikat kelulusan']],
-        'pay' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Pulsa, paket data, token listrik', 'Bayar tagihan PLN, BPJS, PDAM', 'Pembayaran QRIS']],
-        'tech' => ['cta' => 'Konsultasi', 'url' => null, 'points' => ['Pembuatan aplikasi web dan mobile', 'Penawaran dan invoice resmi', 'Pantau progres proyek']],
+        'pay' => ['cta' => 'Beli sekarang', 'url' => url('/pay'), 'points' => ['Pulsa, paket data, token listrik', 'Bayar tagihan PLN, BPJS, PDAM', 'Pembayaran QRIS']],
+        'tech' => ['cta' => 'Ajukan proyek', 'url' => url('/tech'), 'points' => ['Pembuatan aplikasi web dan mobile', 'Penawaran dan invoice resmi', 'Pantau progres proyek']],
         'digital' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Template dan source code', 'E-book dan aset desain', 'Unduh langsung setelah bayar']],
         'market' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Marketplace aplikasi siap pakai', 'Banyak seller terverifikasi', 'Transaksi aman']],
     ];

@@ -40,6 +40,10 @@ final class AdminMenu
             ['title' => 'Keuangan', 'items' => [
                 ['label' => 'Pembayaran', 'icon' => 'fas fa-qrcode', 'route' => 'admin.payments.index', 'active' => 'admin.payments.*', 'can' => 'keuangan.lihat'],
             ]],
+            ['title' => 'Rinova Tech', 'items' => [
+                ['label' => 'Konsultasi', 'icon' => 'fas fa-inbox', 'route' => 'admin.tech.leads.index', 'active' => 'admin.tech.leads.*', 'can' => 'tech.kelola', 'badge' => 'tech_leads'],
+                ['label' => 'Penawaran', 'icon' => 'fas fa-file-invoice', 'route' => 'admin.tech.quotations.index', 'active' => 'admin.tech.quotations.*', 'can' => 'tech.kelola'],
+            ]],
             ['title' => 'Rinova Pay', 'items' => [
                 ['label' => 'Produk PPOB', 'icon' => 'fas fa-mobile-alt', 'route' => 'admin.ppob.products.index', 'active' => 'admin.ppob.products.*', 'can' => 'pay.kelola'],
                 ['label' => 'Transaksi PPOB', 'icon' => 'fas fa-exchange-alt', 'route' => 'admin.ppob.transactions.index', 'active' => 'admin.ppob.transactions.*', 'can' => 'pay.kelola'],
