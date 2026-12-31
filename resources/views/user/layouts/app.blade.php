@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') — {{ config('app.name', 'KodinginYuk') }}</title>
+    <title>@yield('title', 'Dashboard') - {{ $brand['name'] }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -37,7 +37,7 @@
             overflow-x: hidden;
         }
 
-        /* ── Scrollbar ── */
+        /* -- Scrollbar -- */
         ::-webkit-scrollbar {
             width: 5px;
         }
@@ -51,7 +51,7 @@
             border-radius: 5px;
         }
 
-        /* ── SIDEBAR ── */
+        /* -- SIDEBAR -- */
         .user-sidebar {
             position: fixed;
             top: 0;
@@ -214,7 +214,7 @@
             background: rgba(239, 68, 68, 0.15);
         }
 
-        /* ── MAIN ── */
+        /* -- MAIN -- */
         .user-main {
             margin-left: var(--sidebar-w);
             min-height: 100vh;
@@ -222,7 +222,7 @@
             flex-direction: column;
         }
 
-        /* ── HEADER ── */
+        /* -- HEADER -- */
         .user-header {
             padding: 1.2rem 2rem;
             border-bottom: 1px solid var(--border);
@@ -247,13 +247,13 @@
             gap: 1rem;
         }
 
-        /* ── CONTENT ── */
+        /* -- CONTENT -- */
         .user-content {
             flex: 1;
             padding: 2rem;
         }
 
-        /* ── CARD ── */
+        /* -- CARD -- */
         .dash-card {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border);
@@ -275,7 +275,7 @@
             margin-bottom: 0.5rem;
         }
 
-        /* ── STAT CARD ── */
+        /* -- STAT CARD -- */
         .stat-card {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border);
@@ -299,7 +299,7 @@
             margin-top: 0.2rem;
         }
 
-        /* ── TABLE ── */
+        /* -- TABLE -- */
         .dash-table {
             width: 100%;
             border-collapse: collapse;
@@ -326,7 +326,7 @@
             background: rgba(244, 196, 48, 0.02);
         }
 
-        /* ── BADGE / STATUS ── */
+        /* -- BADGE / STATUS -- */
         .badge {
             padding: 3px 10px;
             border-radius: 20px;
@@ -359,7 +359,7 @@
             color: #F59E0B;
         }
 
-        /* ── BUTTON ── */
+        /* -- BUTTON -- */
         .btn-primary {
             display: inline-flex;
             align-items: center;
@@ -425,7 +425,7 @@
             background: rgba(239, 68, 68, 0.2);
         }
 
-        /* ── FORM ── */
+        /* -- FORM -- */
         .form-group {
             margin-bottom: 1.3rem;
         }
@@ -479,7 +479,7 @@
             min-height: 100px;
         }
 
-        /* ── ALERT ── */
+        /* -- ALERT -- */
         .alert {
             padding: 0.9rem 1.2rem;
             border-radius: 12px;
@@ -508,7 +508,7 @@
             color: var(--gold);
         }
 
-        /* ── PROGRESS BAR ── */
+        /* -- PROGRESS BAR -- */
         .progress-bar {
             height: 6px;
             background: rgba(255, 255, 255, 0.08);
@@ -523,7 +523,7 @@
             transition: width 0.6s ease;
         }
 
-        /* ── MOBILE ── */
+        /* -- MOBILE -- */
         .mobile-toggle {
             display: none;
         }
@@ -554,6 +554,7 @@
             }
         }
     </style>
+    @include('partials.brand-head')
     @stack('styles')
 </head>
 

@@ -46,6 +46,62 @@ final class Rinova
         return $fallback !== null && $fallback !== '' ? (string) $fallback : $default;
     }
 
+    public const DEFAULT_PRIMARY = '#F4C430';
+
+    public const DEFAULT_SECONDARY = '#FAD689';
+
+    /**
+     * Semua data brand dalam satu array (W2.1). Dibagikan ke view sebagai $brand
+     * dan dikirim API /api/v1/site, supaya web dan aplikasi memakai sumber yang sama.
+     *
+     * @return array{name:string, short_name:string, initial:string, tagline:?string, description:?string,
+     *   logo_path:?string, logo_url:?string, favicon_path:?string, favicon_url:?string,
+     *   colors:array{primary:string, secondary:string, custom:bool}}
+     */
+    public static function brandData(): array
+    {
+        $name = (string) self::brand('name', 'RINOVA');
+        $logo = self::brand('logo');
+        $favicon = self::brand('favicon');
+        $primary = self::color(self::brand('primary_color'));
+        $secondary = self::color(self::brand('secondary_color'));
+
+        return [
+            'name' => $name,
+            'short_name' => (string) (self::brand('short_name') ?: $name),
+            'initial' => strtoupper(mb_substr($name, 0, 1)),
+            'tagline' => self::brand('tagline'),
+            'description' => self::brand('description'),
+            'logo_path' => $logo,
+            'logo_url' => self::publicUrl($logo),
+            'favicon_path' => $favicon,
+            'favicon_url' => self::publicUrl($favicon),
+            'colors' => [
+                'primary' => $primary ?? self::DEFAULT_PRIMARY,
+                'secondary' => $secondary ?? ($primary ?? self::DEFAULT_SECONDARY),
+                'custom' => $primary !== null || $secondary !== null,
+            ],
+        ];
+    }
+
+    /** URL lengkap untuk file di disk public (storage/...). */
+    public static function publicUrl(?string $path): ?string
+    {
+        if ($path === null || $path === '') {
+            return null;
+        }
+        if (preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+
+        return asset('storage/' . ltrim($path, '/'));
+    }
+
+    private static function color(?string $value): ?string
+    {
+        return $value !== null && preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? strtoupper($value) : null;
+    }
+
     /** @return array<string, array{key:string,name:string,tagline:string,icon:string,path:string,enabled:bool}> */
     public static function lines(bool $onlyEnabled = false): array
     {

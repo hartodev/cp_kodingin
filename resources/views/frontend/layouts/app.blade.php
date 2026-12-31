@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', config('app.name', 'KodinginYuk')) — @yield('title_suffix', 'Next Gen Learning')</title>
+    <title>@yield('title', $brand['name']) - @yield('title_suffix', $brand['name'])</title>
 
     {{-- SEO --}}
     <meta name="description" content="@yield('meta_description', \App\Models\Setting::get('meta_description', 'Platform belajar online terbaik'))">
     <meta name="keywords"    content="@yield('meta_keywords', \App\Models\Setting::get('meta_keywords', 'belajar coding, kursus online'))">
-    <meta property="og:title"       content="@yield('title', config('app.name'))">
+    <meta property="og:title"       content="@yield('title', $brand['name'])">
+    <meta property="og:site_name"   content="{{ $brand['name'] }}">
     <meta property="og:description" content="@yield('meta_description', \App\Models\Setting::get('meta_description', ''))">
     <meta property="og:image"       content="@yield('og_image', asset('frontend/assets/img/og.jpg'))">
     <meta property="og:type"        content="website">
@@ -23,6 +24,9 @@
 
     {{-- Frontend CSS --}}
     <link rel="stylesheet" href="{{ asset('frontend/assets/css/frontend.css') }}">
+
+    {{-- Brand RINOVA: favicon dan warna dari Pengaturan (W2.1) --}}
+    @include('partials.brand-head')
 
     {{-- Google Analytics --}}
     @php $gaId = \App\Models\Setting::get('google_analytics_id'); @endphp
@@ -40,7 +44,7 @@
 </head>
 <body>
 
-    {{-- Particles Background — persis seperti index.html --}}
+    {{-- Particles Background - persis seperti index.html --}}
     <div class="particles" id="particles"></div>
 
     {{-- Navbar --}}

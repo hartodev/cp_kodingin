@@ -1,5 +1,5 @@
 @extends('user.layouts.app')
-@section('title', 'Sertifikat — ' . $course->title)
+@section('title', 'Sertifikat - ' . $course->title)
 @section('page_title', 'Sertifikat Kelulusan')
 
 @section('content')
@@ -27,7 +27,7 @@
             {{-- Logo --}}
             <div
                 style="font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.3rem;">
-                {{ \App\Models\Setting::get('site_name', 'KodinginYuk') }}
+                {{ $brand['name'] }}
             </div>
             <div
                 style="font-size:0.72rem;letter-spacing:3px;text-transform:uppercase;color:rgba(244,196,48,0.5);margin-bottom:3rem;">
@@ -37,7 +37,7 @@
             {{-- Icon --}}
             <div
                 style="width:80px;height:80px;background:rgba(244,196,48,0.1);border:2px solid rgba(244,196,48,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;font-size:2.2rem;">
-                🎓
+                <i class="fas fa-graduation-cap" style="color:var(--gold);"></i>
             </div>
 
             {{-- Nama --}}

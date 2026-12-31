@@ -1,10 +1,14 @@
-{{-- Navbar — sama persis dengan desain index.html --}}
+{{-- Navbar - sama persis dengan desain index.html --}}
 <nav class="navbar reveal" id="navbar">
     <div class="nav-container">
 
         {{-- Logo --}}
-        <a href="{{ url('/') }}" class="nav-logo">
-            {{ \App\Models\Setting::get('site_name', 'KodinginYuk') }}
+        <a href="{{ url('/') }}" class="nav-logo" title="{{ $brand['name'] }}">
+            @if ($brand['logo_url'])
+                <img src="{{ $brand['logo_url'] }}" alt="{{ $brand['name'] }}" class="rv-brand-logo">
+            @else
+                {{ $brand['name'] }}
+            @endif
         </a>
 
         {{-- Menu --}}

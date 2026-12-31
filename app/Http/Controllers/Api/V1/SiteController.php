@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\SocialLink;
 use App\Models\Testimonial;
 use App\Support\MediaUrl;
+use App\Support\Rinova;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,7 +18,7 @@ use Illuminate\Validation\Rule;
 /**
  * Informasi situs dan konten pendukung (publik).
  *
- *   GET  /api/v1/site            identitas, kontak, channel YouTube, sosial media
+ *   GET  /api/v1/site            identitas, brand (logo, favicon, warna), lini, kontak, YouTube, sosial media
  *   GET  /api/v1/faqs
  *   GET  /api/v1/testimonials
  *   GET  /api/v1/portfolios?type=web|mobile|design|other
@@ -27,7 +28,7 @@ class SiteController extends ApiController
 {
     private const SETTING_KEYS = [
         'site_name', 'site_tagline', 'site_description', 'site_email', 'site_phone',
-        'site_address', 'site_logo', 'youtube_channel_name', 'youtube_channel_url',
+        'site_address', 'site_logo', 'site_whatsapp', 'youtube_channel_name', 'youtube_channel_url',
         'footer_copyright', 'footer_description',
     ];
 
@@ -43,17 +44,43 @@ class SiteController extends ApiController
         $s = Setting::query()->whereIn('key', self::SETTING_KEYS)->pluck('value', 'key');
 
         $phone = (string) ($s['site_phone'] ?? '');
-        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        // W2.1: nomor WhatsApp khusus (tab Kontak) dipakai kalau diisi, kalau tidak pakai telepon.
+        $digits = preg_replace('/\D+/', '', (string) (($s['site_whatsapp'] ?? '') ?: $phone)) ?? '';
         if (str_starts_with($digits, '0')) {
             $digits = '62' . substr($digits, 1);
         }
 
+        $brand = Rinova::brandData();
+
         return $this->ok([
-            'name'        => $s['site_name'] ?? config('app.name'),
+            'name'        => $brand['name'],
             'tagline'     => $s['site_tagline'] ?? null,
             'description' => $s['site_description'] ?? null,
             'logo_url'    => MediaUrl::make($s['site_logo'] ?? null),
             'website_url' => url('/'),
+            // W2.1: brand lengkap untuk aplikasi Flutter (nama, logo, favicon, warna).
+            'brand'       => [
+                'name'        => $brand['name'],
+                'short_name'  => $brand['short_name'],
+                'initial'     => $brand['initial'],
+                'tagline'     => $brand['tagline'],
+                'logo_url'    => MediaUrl::make($brand['logo_path']),
+                'favicon_url' => MediaUrl::make($brand['favicon_path']),
+                'colors'      => [
+                    'primary'   => $brand['colors']['primary'],
+                    'secondary' => $brand['colors']['secondary'],
+                    'custom'    => $brand['colors']['custom'],
+                ],
+            ],
+            // W2.1: lini RINOVA beserta statusnya (aplikasi menyembunyikan yang nonaktif).
+            'lines'       => array_values(array_map(fn (array $l) => [
+                'key'     => $l['key'],
+                'name'    => $l['name'],
+                'tagline' => $l['tagline'],
+                'icon'    => $l['icon'],
+                'path'    => $l['path'],
+                'enabled' => $l['enabled'],
+            ], Rinova::lines())),
             'contact'     => [
                 'email'        => $s['site_email'] ?? null,
                 'phone'        => $phone !== '' ? $phone : null,

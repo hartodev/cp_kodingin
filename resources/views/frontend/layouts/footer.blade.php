@@ -1,8 +1,8 @@
-{{-- Footer — sama persis dengan desain index.html tapi dinamis dari Setting & SocialLink --}}
+{{-- Footer - sama persis dengan desain index.html tapi dinamis dari Setting & SocialLink --}}
 @php
-    $siteName   = \App\Models\Setting::get('site_name', 'KodinginYuk');
+    $siteName   = $brand['name'];
     $footerDesc = \App\Models\Setting::get('footer_description', 'Future of learning. Designed for the next generation of professionals.');
-    $footerCopy = \App\Models\Setting::get('footer_copyright', '© ' . date('Y') . ' ' . $siteName . '. All rights reserved.');
+    $footerCopy = \App\Models\Setting::get('footer_copyright') ?: "\u{00A9} " . date('Y') . ' ' . $siteName . '. Hak cipta dilindungi.';
     $ytUrl      = \App\Models\Setting::get('youtube_channel_url');
     $socials    = \App\Models\SocialLink::where('status', true)->orderBy('order')->get();
 @endphp
@@ -13,7 +13,13 @@
 
         {{-- Brand --}}
         <div>
-            <div class="footer-logo">{{ $siteName }}</div>
+            <div class="footer-logo">
+                @if ($brand['logo_url'])
+                    <img src="{{ $brand['logo_url'] }}" alt="{{ $siteName }}" class="rv-brand-logo">
+                @else
+                    {{ $siteName }}
+                @endif
+            </div>
             <p class="footer-desc">{{ $footerDesc }}</p>
 
             {{-- Social links dinamis --}}
@@ -94,7 +100,7 @@
 
     <div class="footer-bottom">
         <span class="footer-copy">{{ $footerCopy }}</span>
-        <span class="footer-copy">Made with <span style="color:var(--gold-primary);">♥</span> in Indonesia</span>
+        <span class="footer-copy">Made with <span style="color:var(--gold-primary);">&hearts;</span> in Indonesia</span>
     </div>
 
 </footer>

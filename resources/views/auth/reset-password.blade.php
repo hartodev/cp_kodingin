@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset Password — {{ config('app.name', 'KodinginYuk') }}</title>
+    <title>Reset Password - {{ $brand['name'] }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -276,6 +276,7 @@
             font-weight: 600;
         }
     </style>
+    @include('partials.brand-head')
 </head>
 
 <body>
@@ -286,7 +287,7 @@
         <div class="auth-card">
 
             <div class="auth-logo">
-                <a href="{{ url('/') }}">{{ config('app.name', 'KodinginYuk') }}</a>
+                @include('partials.brand-logo', ['class' => 'auth-brand'])
             </div>
 
             <div class="icon-wrap"><i class="fas fa-shield-alt"></i></div>
