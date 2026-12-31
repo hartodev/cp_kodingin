@@ -2,18 +2,17 @@
 
 namespace App\Http\Middleware;
 
-use App\Providers\RouteServiceProvider;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response;
 
 class RedirectIfAuthenticated
 {
     /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * Pengguna yang sudah login dan membuka halaman tamu (login, daftar, lupa password)
+     * diarahkan ke dashboard sesuai perannya: admin ke /admin, lainnya ke /dashboard.
      */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
@@ -21,7 +20,10 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect(RouteServiceProvider::HOME);
+                $role = Auth::guard($guard)->user()->role ?? null;
+                $target = $role === 'admin' ? 'admin.dashboard' : 'user.dashboard';
+
+                return redirect(Route::has($target) ? route($target) : url('/'));
             }
         }
 

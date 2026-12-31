@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        //
+        // Nama bulan dan "3 menit yang lalu" dalam bahasa Indonesia.
+        Carbon::setLocale((string) config('app.locale', 'id'));
+
+        // @wib($tanggal) atau @wib($tanggal, 'd M Y'): tampil dalam WIB, database tetap UTC.
+        Blade::directive('wib', function (string $expression) {
+            return "<?php echo e(\\App\\Support\\Rinova::wib({$expression})); ?>";
+        });
     }
 }

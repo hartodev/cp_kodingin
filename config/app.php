@@ -73,6 +73,14 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | Zona waktu untuk TAMPILAN (web, PDF, email). Database tetap memakai
+    | 'timezone' di atas (UTC) supaya data lama tidak bergeser.
+    | Dipakai oleh App\Support\Rinova::wib() dan directive @wib().
+    */
+
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Jakarta'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
@@ -83,7 +91,7 @@ return [
     |
     */
 
-    'locale' => 'en',
+    'locale' => 'id',
 
     /*
     |--------------------------------------------------------------------------
@@ -109,7 +117,7 @@ return [
     |
     */
 
-    'faker_locale' => 'en_US',
+    'faker_locale' => 'id_ID',
 
     /*
     |--------------------------------------------------------------------------
