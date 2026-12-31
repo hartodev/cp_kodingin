@@ -40,6 +40,7 @@
                     <a class="btn btn-sm" href="{{ route('admin.applications.data-sources.index', $app) }}">Data Source</a>
                     <a class="btn btn-sm" href="{{ route('admin.applications.templates.index', $app) }}">Template</a>
                     <a class="btn btn-sm" href="{{ route('admin.applications.layouts.index', $app) }}">Layout</a>
+                    <a class="btn btn-sm" href="{{ route('admin.applications.brand-sync.show', $app) }}" title="Salin nama, logo, dan warna dari Pengaturan">Sinkron Brand</a>
                     <a href="{{ route('admin.applications.publications.index', $app) }}" class="btn btn-sm">Publikasi</a>
                                 <a class="btn btn-sm" href="{{ route('admin.applications.edit', $app) }}">Edit</a>
                     <form class="inline" method="POST" action="{{ route('admin.applications.destroy', $app) }}"

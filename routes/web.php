@@ -168,6 +168,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
                     Route::get('publications', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'index'])->name('publications.index');
                     Route::post('publications/{platform}/publish', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'publish'])->whereIn('platform', ['mobile', 'web'])->name('publications.publish');
                     Route::post('publications/{publication}/rollback', [\App\Http\Controllers\Admin\ApplicationPublicationController::class, 'rollback'])->whereNumber('publication')->name('publications.rollback');
+                    // Sinkron brand dari Pengaturan ke aplikasi ini (W2.2)
+                    Route::get('brand-sync', [\App\Http\Controllers\Admin\ApplicationBrandSyncController::class, 'show'])->name('brand-sync.show');
+                    Route::post('brand-sync', [\App\Http\Controllers\Admin\ApplicationBrandSyncController::class, 'run'])->name('brand-sync.run');
                     // Asset & Branding
                     Route::get('assets', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'index'])->name('assets.index');
                     Route::post('assets', [\App\Http\Controllers\Admin\ApplicationAssetController::class, 'store'])->name('assets.store');
