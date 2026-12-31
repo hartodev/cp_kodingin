@@ -110,8 +110,7 @@
 
                 <div
                     style="display:flex;flex-direction:column;gap:0.8rem;padding:1rem;background:rgba(244,196,48,0.04);border-radius:10px;">
-                    @foreach(['certificate' => 'Berikan sertifikat', 'qna' => 'Aktifkan fitur QnA',
-                    'require_youtube_subscribe' => 'Wajib subscribe YouTube'] as $field => $label)
+                    @foreach(['certificate' => 'Berikan sertifikat', 'qna' => 'Aktifkan fitur QnA'] as $field => $label)
                     <label style="display:flex;align-items:center;gap:0.8rem;cursor:pointer;font-size:0.9rem;">
                         <input type="checkbox" name="{{ $field }}" value="1"
                             {{ old($field, $course->$field) ? 'checked' : '' }}
@@ -121,6 +120,8 @@
                     @endforeach
                 </div>
             </div>
+
+            @include('admin.courses._access', ['course' => $course])
 
             <div class="card">
                 <div class="card-header"><i class="fas fa-image"></i> Thumbnail</div>

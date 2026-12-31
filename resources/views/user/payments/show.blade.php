@@ -20,6 +20,12 @@
             ])
 
             <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:1.5rem;">
+                @if ($payment->purpose === 'course_order' && $payment->payable_id)
+                    @if ($payment->isPaid())
+                        <a href="{{ route('user.my-courses') }}" class="btn-primary"><i class="fas fa-play"></i> Mulai belajar</a>
+                    @endif
+                    <a href="{{ route('user.checkout.show', $payment->payable_id) }}" class="btn-secondary"><i class="fas fa-receipt"></i> Detail order</a>
+                @endif
                 <a href="{{ route('user.payments.index') }}" class="btn-secondary"><i class="fas fa-list"></i> Riwayat pembayaran</a>
                 <a href="{{ route('user.dashboard') }}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Dashboard</a>
             </div>

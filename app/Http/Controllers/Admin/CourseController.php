@@ -53,13 +53,16 @@ class CourseController extends Controller
             'duration'                  => 'nullable|string|max:100',
             'certificate'               => 'boolean',
             'qna'                       => 'boolean',
-            'require_youtube_subscribe' => 'boolean',
+            'access_method'             => 'required|in:free,youtube,qris,both',
+            'price'                     => 'nullable|integer|min:0|max:10000000',
             'status'                    => 'required|in:draft,active,inactive',
             'tags'                      => 'nullable|array',
             'tags.*'                    => 'exists:tags,id',
         ]);
 
-        $data            = $request->except(['thumbnail', 'tags', '_token']);
+        $this->checkPrice($request);
+
+        $data            = $this->payload($request, ['thumbnail', 'tags', '_token']);
         $data['slug']    = Str::slug($request->title) . '-' . Str::random(5);
         $data['user_id'] = auth()->id();
 
@@ -108,13 +111,16 @@ class CourseController extends Controller
             'duration'                  => 'nullable|string|max:100',
             'certificate'               => 'boolean',
             'qna'                       => 'boolean',
-            'require_youtube_subscribe' => 'boolean',
+            'access_method'             => 'required|in:free,youtube,qris,both',
+            'price'                     => 'nullable|integer|min:0|max:10000000',
             'status'                    => 'required|in:draft,active,inactive',
             'tags'                      => 'nullable|array',
             'tags.*'                    => 'exists:tags,id',
         ]);
 
-        $data = $request->except(['thumbnail', 'tags', '_token', '_method']);
+        $this->checkPrice($request);
+
+        $data = $this->payload($request, ['thumbnail', 'tags', '_token', '_method']);
 
         if ($request->hasFile('thumbnail')) {
             $data['thumbnail'] = $request->file('thumbnail')->store('courses/thumbnails', 'public');
@@ -125,6 +131,28 @@ class CourseController extends Controller
 
         return redirect()->route('admin.courses.index')
             ->with('success', 'Kursus berhasil diperbarui.');
+    }
+
+    /** QRIS / keduanya wajib punya harga minimal Rp 1.000. */
+    private function checkPrice(Request $request): void
+    {
+        if (in_array($request->input('access_method'), ['qris', 'both'], true)
+            && (int) $request->input('price') < \App\Services\Payment\PaymentService::MIN_AMOUNT) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'price' => 'Harga minimal Rp 1.000 untuk kursus berbayar QRIS.',
+            ]);
+        }
+    }
+
+    /** Data form: checkbox dibaca sebagai true/false (tidak dicentang = false), harga bulat. */
+    private function payload(Request $request, array $except): array
+    {
+        $data = $request->except(array_merge($except, ['require_youtube_subscribe']));
+        $data['certificate'] = $request->boolean('certificate');
+        $data['qna'] = $request->boolean('qna');
+        $data['price'] = in_array($request->input('access_method'), ['qris', 'both'], true) ? (int) $request->input('price') : 0;
+
+        return $data;
     }
 
     public function destroy(Course $course)

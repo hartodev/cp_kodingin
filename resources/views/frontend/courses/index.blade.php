@@ -12,7 +12,7 @@
                 <span class="section-eyebrow">Katalog Kursus</span>
                 <h1 class="section-title">Semua Kursus</h1>
                 <p class="section-sub">
-                    Akses semua kursus secara gratis - cukup subscribe YouTube channel kami.
+                    Banyak kursus gratis lewat subscribe YouTube channel kami, kursus premium bisa dibayar dengan QRIS.
                 </p>
             </div>
         </div>

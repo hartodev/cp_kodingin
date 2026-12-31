@@ -88,6 +88,8 @@ Route::middleware(['auth', 'role:user'])
     // Checkout
     Route::post('/checkout', [\App\Http\Controllers\User\CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/checkout/{order}', [\App\Http\Controllers\User\CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout/{order}/pay', [\App\Http\Controllers\User\CheckoutController::class, 'pay'])->middleware('throttle:10,1')->name('checkout.pay');
+    Route::post('/checkout/{order}/cancel', [\App\Http\Controllers\User\CheckoutController::class, 'cancel'])->name('checkout.cancel');
 
     // Verifikasi YouTube
     Route::post('/verification/{order}/submit', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'submit'])->name('verification.submit');

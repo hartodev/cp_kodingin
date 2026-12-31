@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Detail Order — ' . $order->invoice_id)
+@section('title', 'Detail Order - ' . $order->invoice_id)
 @section('page_title', 'Detail Order')
 
 @section('content')
@@ -19,7 +19,9 @@
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
                 @foreach([
                 ['label'=>'Invoice ID', 'value'=> $order->invoice_id],
-                ['label'=>'Status', 'value'=> ucfirst(str_replace('_',' ',$order->status))],
+                ['label'=>'Status', 'value'=> \App\Support\ShopPresenter::statusLabel($order)],
+                ['label'=>'Metode', 'value'=> \App\Support\OrderFlow::METHOD_LABELS[$order->payment_method ?: 'youtube'] ?? $order->payment_method],
+                ['label'=>'Total', 'value'=> (int) $order->total > 0 ? \App\Support\Money::format($order->total) : 'Gratis'],
                 ['label'=>'Tanggal Order', 'value'=> $order->created_at->format('d M Y H:i')],
                 ['label'=>'Verifikasi', 'value'=> $order->verified_at?->format('d M Y H:i') ?? '-'],
                 ] as $item)
@@ -42,10 +44,32 @@
                     style="display:flex;align-items:center;gap:0.8rem;padding:0.7rem;background:rgba(244,196,48,0.04);border-radius:10px;margin-bottom:0.5rem;">
                     <i class="fas fa-book" style="color:var(--gold-pure);"></i>
                     <span>{{ $item->course_title }}</span>
+                    @if ($item->price)
+                        <strong style="margin-left:auto;">@rupiah($item->price)</strong>
+                    @endif
                 </div>
                 @endforeach
             </div>
         </div>
+
+        {{-- Pembayaran QRIS (W4.2) --}}
+        @php $payments = $order->payments()->get(); @endphp
+        @if ($payments->isNotEmpty())
+        <div class="card" style="margin-bottom:1.5rem;">
+            <div class="card-header"><i class="fas fa-qrcode"></i> Pembayaran QRIS</div>
+            @foreach ($payments as $payment)
+                <div style="display:flex;align-items:center;gap:0.8rem;padding:0.7rem;background:rgba(244,196,48,0.04);border-radius:10px;margin-bottom:0.5rem;">
+                    <span class="rv-mono">{{ $payment->number }}</span>
+                    <span class="rv-muted">@wib($payment->created_at, 'd M Y H:i')</span>
+                    <span style="margin-left:auto;font-weight:700;">@rupiah($payment->total())</span>
+                    <span class="status {{ $payment->statusClass() }}">{{ $payment->statusLabel() }}</span>
+                    @can('keuangan.lihat')
+                        <a href="{{ route('admin.payments.show', $payment) }}" class="action-btn" title="Detail"><i class="fas fa-eye"></i></a>
+                    @endcan
+                </div>
+            @endforeach
+        </div>
+        @endif
 
         {{-- Verifikasi YouTube --}}
         @if($order->youtubeVerification)

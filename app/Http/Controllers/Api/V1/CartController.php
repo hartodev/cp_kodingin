@@ -113,6 +113,9 @@ class CartController extends ApiController
             'count'              => $items->count(),
             'available_count'    => $available->count(),
             'requires_subscribe' => $available->contains(fn($item) => $item['course']['require_youtube_subscribe']),
+            'checkout'           => OrderFlow::checkoutOptions($carts->filter(
+                fn(Cart $cart) => OrderFlow::blockReason($user, $cart->course, $enrolled, $open) === null
+            )->map(fn(Cart $cart) => $cart->course)->values()),
             'youtube'            => ShopPresenter::youtube(),
         ];
     }

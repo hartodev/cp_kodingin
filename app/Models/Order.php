@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Order extends Model
 {
@@ -19,6 +20,7 @@ class Order extends Model
     {
         return [
             'verified_at' => 'datetime',
+            'total'       => 'integer',
         ];
     }
 
@@ -44,6 +46,26 @@ class Order extends Model
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
+    }
+
+    // -- Pembayaran QRIS untuk order ini (W4.2) --------------------
+    public function payments(): MorphMany
+    {
+        return $this->morphMany(Payment::class, 'payable')->latest('id');
+    }
+
+    /** Pembayaran QRIS yang masih bisa dibayar (pending dan belum lewat batas waktu). */
+    public function activePayment(): ?Payment
+    {
+        return $this->payments()
+            ->where('status', Payment::PENDING)
+            ->where(fn($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->first();
+    }
+
+    public function isQris(): bool
+    {
+        return $this->payment_method === 'qris';
     }
 
     // -- Scope: menunggu verifikasi --------------------------------

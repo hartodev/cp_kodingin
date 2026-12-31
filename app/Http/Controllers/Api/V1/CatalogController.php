@@ -192,6 +192,7 @@ class CatalogController extends ApiController
                 'qna'                       => (bool) $course->qna,
                 'require_youtube_subscribe' => (bool) $course->require_youtube_subscribe,
                 'preview_count'             => (int) $previewCount,
+            ] + \App\Support\ShopPresenter::access($course) + [
                 'tags'                      => $course->tags->map(fn($t) => [
                     'id'   => (int) $t->id,
                     'name' => $t->name,

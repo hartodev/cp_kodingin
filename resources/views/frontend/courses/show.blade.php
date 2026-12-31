@@ -179,17 +179,22 @@
                         @else
                             <div
                                 style="width:100%;height:200px;background:linear-gradient(135deg,rgba(244,196,48,0.1),rgba(244,196,48,0.05));display:flex;align-items:center;justify-content:center;font-size:4rem;">
-                                📚
+                                <i class="fas fa-book-open"></i>
                             </div>
                         @endif
 
                         <div style="padding:1.8rem;">
                             <div
                                 style="font-size:2rem;font-weight:900;margin-bottom:0.3rem;background:linear-gradient(135deg,var(--gold-primary),var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
-                                GRATIS
+                                {{ $course->priceLabel() }}
                             </div>
                             <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1.5rem;">
-                                Subscribe YouTube kami untuk akses penuh
+                                {{ match ($course->accessMethod()) {
+                                    'free' => 'Gratis, akses langsung setelah checkout',
+                                    'qris' => 'Bayar sekali dengan QRIS, akses selamanya',
+                                    'both' => 'Bayar QRIS, atau gratis dengan subscribe YouTube kami',
+                                    default => 'Subscribe YouTube kami untuk akses penuh',
+                                } }}
                             </div>
 
                             @auth
@@ -221,7 +226,7 @@
                             @else
                                 <a href="{{ route('auth.register') }}" class="btn-gold"
                                     style="width:100%;text-align:center;display:block;margin-bottom:0.8rem;">
-                                    <i class="fas fa-rocket"></i> Daftar & Akses Gratis
+                                    <i class="fas fa-rocket"></i> {{ $course->accessMethod() === 'qris' ? 'Daftar & Beli Kursus' : 'Daftar & Akses Gratis' }}
                                 </a>
                                 <a href="{{ route('auth.login') }}" class="btn-outline"
                                     style="width:100%;text-align:center;display:block;">
@@ -261,7 +266,7 @@
                                     <img src="{{ asset('storage/' . $related->thumbnail) }}"
                                         style="width:100%;height:100%;object-fit:cover;">
                                 @else
-                                    <span style="font-size:2.5rem;">📚</span>
+                                    <span style="font-size:2.5rem;"><i class="fas fa-book-open"></i></span>
                                 @endif
                             </div>
                             <div class="course-card-body">
@@ -272,7 +277,7 @@
                                 <span style="font-size:0.82rem;color:var(--text-secondary);"><i class="fas fa-users"
                                         style="color:var(--gold-primary);margin-right:4px;"></i>{{ $related->enrollments_count }}
                                     siswa</span>
-                                <span style="font-size:0.82rem;font-weight:700;color:var(--gold-primary);">GRATIS</span>
+                                <span style="font-size:0.82rem;font-weight:700;color:var(--gold-primary);">{{ $related->priceLabel() }}</span>
                             </div>
                         </a>
                     @endforeach

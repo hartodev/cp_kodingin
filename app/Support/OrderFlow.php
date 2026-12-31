@@ -8,23 +8,35 @@ use App\Models\Enrollment;
 use App\Models\Notification;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\User;
+use App\Services\Payment\PaymentException;
+use App\Services\Payment\PaymentService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Aturan transaksi bersama untuk API keranjang, wishlist, checkout, dan order.
+ * Aturan transaksi bersama untuk web dan API (keranjang, checkout, order).
  *
- * Alur order (sama dengan web):
- *   pending -> (kirim bukti subscribe) -> waiting_verification -> verified / failed
- *   pending / failed -> cancelled (dibatalkan pengguna)
- *   failed -> (kirim ulang bukti) -> waiting_verification
- *
- * Kursus yang TIDAK mewajibkan subscribe (require_youtube_subscribe = false) langsung
- * dibuka saat checkout bila semua kursus di order tersebut tidak mewajibkan subscribe.
+ * Satu order memakai SATU metode (W4.2):
+ *   free    -> akses langsung dibuka saat checkout (semua kursus gratis)
+ *   youtube -> pending -> (kirim bukti subscribe) -> waiting_verification -> verified / failed
+ *   qris    -> pending -> (bayar QRIS, status dari Midtrans) -> verified
+ *              QR kedaluwarsa: order tetap pending, bisa dibayar ulang atau dibatalkan.
+ * pending / failed -> cancelled (dibatalkan pengguna; QR yang masih aktif ikut ditutup)
  */
 final class OrderFlow
 {
+    public const METHOD_FREE = 'free';
+    public const METHOD_YOUTUBE = 'youtube';
+    public const METHOD_QRIS = 'qris';
+
+    public const METHOD_LABELS = [
+        self::METHOD_FREE    => 'Gratis',
+        self::METHOD_YOUTUBE => 'Subscribe YouTube',
+        self::METHOD_QRIS    => 'QRIS',
+    ];
+
     /** Order yang masih berjalan (kursusnya tidak boleh dipesan lagi). */
     public const OPEN_STATUSES = ['pending', 'waiting_verification'];
 
@@ -78,19 +90,114 @@ final class OrderFlow
         return null;
     }
 
+    /** QRIS bisa dipakai di server ini (kunci Midtrans terisi)? */
+    public static function qrisReady(): bool
+    {
+        return app(PaymentService::class)->client()->configured();
+    }
+
     /**
-     * Buat order dari daftar kursus (sudah diperiksa blockReason).
+     * Pilihan metode untuk sekumpulan kursus (keranjang / checkout).
+     *
+     * @return array{methods: array<int,string>, default: ?string, total: int, total_label: string,
+     *               qris_ready: bool, message: ?string}
+     */
+    public static function checkoutOptions(Collection $courses): array
+    {
+        $paid = $courses->reject(fn(Course $c) => $c->isFree());
+        $qrisReady = self::qrisReady();
+        $methods = [];
+
+        if ($paid->isEmpty()) {
+            $methods[] = self::METHOD_FREE;
+        } else {
+            if ($paid->every(fn(Course $c) => $c->acceptsYoutube())) {
+                $methods[] = self::METHOD_YOUTUBE;
+            }
+            if ($qrisReady && $paid->every(fn(Course $c) => $c->acceptsQris())) {
+                $methods[] = self::METHOD_QRIS;
+            }
+        }
+
+        $total = (int) $paid->filter(fn(Course $c) => $c->acceptsQris())->sum('price');
+        $message = null;
+
+        if ($methods === []) {
+            $message = ! $qrisReady && $paid->contains(fn(Course $c) => $c->acceptsQris())
+                ? 'Pembayaran QRIS belum tersedia. Coba lagi nanti atau hubungi admin.'
+                : 'Kursus di keranjang memakai cara akses yang berbeda (YouTube dan QRIS). Checkout terpisah: hapus sebagian kursus dulu.';
+        }
+
+        return [
+            'methods'     => $methods,
+            'default'     => $methods[0] ?? null,
+            'total'       => $total,
+            'total_label' => Money::format($total),
+            'qris_ready'  => $qrisReady,
+            'message'     => $message,
+        ];
+    }
+
+    /**
+     * Metode final untuk checkout. $requested null = pilih otomatis (perilaku aplikasi lama:
+     * YouTube bila bisa). Hasil [metode, null] atau [null, pesan galat].
+     *
+     * @return array{0: ?string, 1: ?string}
+     */
+    public static function resolveMethod(Collection $courses, ?string $requested = null): array
+    {
+        $options = self::checkoutOptions($courses);
+
+        if ($options['methods'] === []) {
+            return [null, $options['message']];
+        }
+
+        if (in_array(self::METHOD_FREE, $options['methods'], true)) {
+            return [self::METHOD_FREE, null];
+        }
+
+        if ($requested === null || $requested === '') {
+            return [$options['default'], null];
+        }
+
+        if (! in_array($requested, $options['methods'], true)) {
+            return [null, $requested === self::METHOD_QRIS
+                ? ($options['qris_ready'] ? 'Ada kursus yang tidak bisa dibayar dengan QRIS.' : 'Pembayaran QRIS belum tersedia.')
+                : 'Ada kursus yang tidak bisa diambil dengan subscribe YouTube.'];
+        }
+
+        return [$requested, null];
+    }
+
+    /**
+     * Buat order dari daftar kursus (sudah diperiksa blockReason dan resolveMethod).
      * Kursus yang dipesan dihapus dari keranjang. Nomor invoice bentrok -> diulang.
      */
-    public static function createOrder(User $user, Collection $courses): Order
+    public static function createOrder(User $user, Collection $courses, ?string $method = null): Order
     {
-        $autoApprove = $courses->every(fn(Course $c) => ! $c->require_youtube_subscribe);
+        if ($method === null) {
+            [$method] = self::resolveMethod($courses);
+            $method ??= self::METHOD_YOUTUBE;
+        }
 
-        return UniqueRetry::run(fn() => DB::transaction(function () use ($user, $courses, $autoApprove) {
+        $isQris = $method === self::METHOD_QRIS;
+        $total = $isQris ? (int) $courses->reject(fn(Course $c) => $c->isFree())->sum('price') : 0;
+        $autoApprove = $method === self::METHOD_FREE
+            || $courses->every(fn(Course $c) => $c->isFree())
+            || ($isQris && $total === 0);
+
+        if ($autoApprove) {
+            $method = self::METHOD_FREE;
+            $isQris = false;
+        }
+
+        return UniqueRetry::run(fn() => DB::transaction(function () use ($user, $courses, $autoApprove, $method, $isQris, $total) {
             $order = Order::create([
-                'invoice_id' => Order::generateInvoiceId(),
-                'user_id'    => $user->id,
-                'status'     => 'pending',
+                'invoice_id'     => Order::generateInvoiceId(),
+                'user_id'        => $user->id,
+                'status'         => 'pending',
+                'payment_method' => $method,
+                'total'          => $isQris ? $total : 0,
             ]);
 
             foreach ($courses as $course) {
@@ -98,6 +205,7 @@ final class OrderFlow
                     'order_id'     => $order->id,
                     'course_id'    => $course->id,
                     'course_title' => $course->title,
+                    'price'        => $isQris && ! $course->isFree() ? (int) $course->price : 0,
                 ]);
             }
 
@@ -121,14 +229,18 @@ final class OrderFlow
         }));
     }
 
-    /** Order langsung verified tanpa verifikasi YouTube (kursus tidak mewajibkan subscribe). */
-    private static function grantAccess(Order $order, Collection $courses): void
+    /** Order jadi verified dan akses semua kursusnya dibuka. Aman dipanggil berulang. */
+    public static function grantAccess(Order $order, ?Collection $courses = null): void
     {
-        $order->update(['status' => 'verified', 'verified_at' => now()]);
+        $courseIds = $courses
+            ? $courses->pluck('id')
+            : OrderItem::query()->where('order_id', $order->id)->pluck('course_id');
 
-        foreach ($courses as $course) {
+        $order->update(['status' => 'verified', 'verified_at' => $order->verified_at ?? now()]);
+
+        foreach ($courseIds->filter() as $courseId) {
             $enrollment = Enrollment::firstOrCreate(
-                ['user_id' => $order->user_id, 'course_id' => $course->id],
+                ['user_id' => $order->user_id, 'course_id' => $courseId],
                 ['order_id' => $order->id, 'have_access' => true, 'enrolled_at' => now()]
             );
 
@@ -140,6 +252,10 @@ final class OrderFlow
 
     public static function canSubmitVerification(Order $order): bool
     {
+        if (($order->payment_method ?: self::METHOD_YOUTUBE) !== self::METHOD_YOUTUBE) {
+            return false;
+        }
+
         if (! in_array($order->status, ['pending', 'failed'], true)) {
             return false;
         }
@@ -149,8 +265,64 @@ final class OrderFlow
         return $verification === null || $verification->status !== 'pending';
     }
 
+    public static function canPay(Order $order): bool
+    {
+        return $order->payment_method === self::METHOD_QRIS && $order->status === 'pending' && (int) $order->total > 0;
+    }
+
     public static function canCancel(Order $order): bool
     {
         return in_array($order->status, ['pending', 'failed'], true);
+    }
+
+    /**
+     * QR untuk order QRIS: pakai yang masih aktif, atau buat baru.
+     * @throws PaymentException
+     */
+    public static function startPayment(Order $order): Payment
+    {
+        if (! self::canPay($order)) {
+            throw new PaymentException('Order ini tidak perlu dibayar dengan QRIS.');
+        }
+
+        if ($active = $order->activePayment()) {
+            return $active;
+        }
+
+        $order->loadMissing(['items', 'user']);
+
+        return app(PaymentService::class)->create([
+            'user'        => $order->user,
+            'line'        => 'academy',
+            'purpose'     => 'course_order',
+            'amount'      => (int) $order->total,
+            'description' => 'Order ' . $order->invoice_id,
+            'payable'     => $order,
+            'items'       => $order->items->map(fn($i) => ['course_id' => (int) $i->course_id, 'title' => $i->course_title, 'price' => (int) $i->price])->values()->all(),
+        ]);
+    }
+
+    /** Batalkan order (pending / failed). QR aktif ditutup. $backToCart: kursus dikembalikan ke keranjang. */
+    public static function cancel(Order $order, User $user, bool $backToCart = false): void
+    {
+        DB::transaction(function () use ($order, $user, $backToCart) {
+            $order->update(['status' => 'cancelled']);
+
+            if ($backToCart) {
+                $enrolled = self::enrolledCourseIds($user);
+                $open     = self::openOrderCourseIds($user);
+
+                foreach ($order->items()->with('course')->get() as $item) {
+                    if ($item->course && self::blockReason($user, $item->course, $enrolled, $open) === null) {
+                        Cart::firstOrCreate(['user_id' => $user->id, 'course_id' => $item->course_id]);
+                    }
+                }
+            }
+        });
+
+        $service = app(PaymentService::class);
+        foreach ($order->payments()->where('status', Payment::PENDING)->get() as $payment) {
+            $service->cancel($payment);
+        }
     }
 }

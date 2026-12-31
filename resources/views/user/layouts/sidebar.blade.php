@@ -65,6 +65,10 @@
                 class="nav-item {{ $currentRoute === 'user.wishlist' ? 'active' : '' }}">
                 <i class="fas fa-heart nav-icon"></i> Wishlist
             </a>
+            <a href="{{ route('user.payments.index') }}"
+                class="nav-item {{ str_starts_with((string) $currentRoute, 'user.payments.') ? 'active' : '' }}">
+                <i class="fas fa-receipt nav-icon"></i> Pembayaran
+            </a>
         </div>
 
         {{-- Akun --}}

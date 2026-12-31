@@ -32,9 +32,10 @@ class PaymentService
     public const MIN_AMOUNT = 1000;
     public const MAX_AMOUNT = 10000000; // batas QRIS per transaksi
 
-    /** purpose => kelas PaymentHandler. W4.2 menambah course_order. */
+    /** purpose => kelas PaymentHandler. */
     public const HANDLERS = [
-        'test' => TestPaymentHandler::class,
+        'test'         => TestPaymentHandler::class,
+        'course_order' => CoursePaymentHandler::class,
     ];
 
     public const LINES = ['academy', 'pay', 'tech', 'digital', 'market'];
@@ -225,6 +226,33 @@ class PaymentService
         } catch (PaymentException) {
             return $payment->fresh();
         }
+    }
+
+    /** Batalkan pembayaran pending (QR ditutup di Midtrans bila bisa). Pembayaran yang sudah lunas tidak berubah. */
+    public function cancel(Payment $payment, string $reason = 'dibatalkan'): Payment
+    {
+        if (! $payment->isPending()) {
+            return $payment;
+        }
+
+        if ($this->midtrans->configured()) {
+            $this->midtrans->expire($payment->provider_order_id);
+
+            try {
+                $data = $this->midtrans->status($payment->provider_order_id);
+                if ($data !== null && $this->mapStatus((string) ($data['transaction_status'] ?? '')) === Payment::PAID) {
+                    $this->apply($payment, $data, 'check');
+
+                    return $payment->fresh();
+                }
+            } catch (PaymentException) {
+                // lanjut tutup di sisi kita
+            }
+        }
+
+        $this->transition($payment->id, Payment::CANCELLED, 'cancel', null, ['reason' => $reason]);
+
+        return $payment->fresh();
     }
 
     /** Tutup semua pembayaran pending yang sudah lewat batas waktu. Mengembalikan jumlah yang berubah. */

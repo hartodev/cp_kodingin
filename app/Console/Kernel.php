@@ -14,6 +14,9 @@ class Kernel extends ConsoleKernel
 
         // Hapus catatan aktivitas admin yang lebih tua dari 365 hari.
         $schedule->command('rinova:audit --prune=365')->dailyAt('02:30');
+
+        // Tutup QRIS yang lewat batas waktu (cek ke Midtrans dulu). W4.2
+        $schedule->command('rinova:payments --expire')->everyFiveMinutes()->withoutOverlapping();
     }
 
     protected function commands(): void

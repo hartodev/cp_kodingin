@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 /*
 |--------------------------------------------------------------------------
 | TRANSAKSI API  - wajib login
-| /api/v1/shop/summary, /api/v1/cart, /api/v1/wishlist, /api/v1/checkout, /api/v1/orders
+| /api/v1/shop/summary, /api/v1/cart, /api/v1/wishlist, /api/v1/checkout, /api/v1/orders (+ /pay QRIS, W4.2)
 | {course} dan {order} berupa id angka.
 |--------------------------------------------------------------------------
 */
@@ -42,6 +42,10 @@ Route::prefix('v1')
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
         Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+        Route::post('orders/{order}/pay', [OrderController::class, 'pay'])
+            ->whereNumber('order')
+            ->middleware('throttle:10,1')
+            ->name('orders.pay');
         Route::post('orders/{order}/verification', [OrderController::class, 'submitVerification'])
             ->whereNumber('order')
             ->middleware('throttle:6,1')

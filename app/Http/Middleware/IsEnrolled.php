@@ -51,7 +51,7 @@ class IsEnrolled
             }
 
             return redirect()->route('user.my-courses')
-                ->with('error', 'Kamu belum memiliki akses ke kursus ini. Selesaikan verifikasi YouTube terlebih dahulu.');
+                ->with('error', 'Kamu belum memiliki akses ke kursus ini. Selesaikan order (subscribe YouTube atau pembayaran QRIS) terlebih dahulu.');
         }
 
         return $next($request);

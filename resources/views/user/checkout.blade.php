@@ -1,5 +1,5 @@
 @extends('user.layouts.app')
-@section('title', 'Checkout — ' . $order->invoice_id)
+@section('title', 'Checkout &mdash; ' . $order->invoice_id)
 @section('page_title', 'Checkout')
 
 @section('content')
@@ -8,7 +8,12 @@
 
         {{-- Status Badge --}}
         <div style="margin-bottom:1.5rem;">
-            @if ($order->status === 'pending')
+            @if ($order->status === 'pending' && $order->isQris())
+                <div class="alert alert-info">
+                    <i class="fas fa-qrcode" style="flex-shrink:0;"></i>
+                    <span>Bayar {{ \App\Support\Money::format($order->total) }} dengan QRIS. Akses kursus terbuka otomatis setelah pembayaran diterima.</span>
+                </div>
+            @elseif ($order->status === 'pending')
                 <div class="alert alert-info">
                     <i class="fas fa-info-circle" style="flex-shrink:0;"></i>
                     <span>Order berhasil dibuat! Sekarang kamu perlu submit bukti subscribe YouTube untuk mendapat akses
@@ -23,7 +28,12 @@
             @elseif($order->status === 'verified')
                 <div class="alert alert-success">
                     <i class="fas fa-check-circle" style="flex-shrink:0;"></i>
-                    <span>Verifikasi disetujui! Kamu sudah punya akses ke semua kursus dalam order ini.</span>
+                    <span>{{ $order->isQris() ? 'Pembayaran diterima!' : 'Verifikasi disetujui!' }} Kamu sudah punya akses ke semua kursus dalam order ini.</span>
+                </div>
+            @elseif($order->status === 'cancelled')
+                <div class="alert alert-danger">
+                    <i class="fas fa-times-circle" style="flex-shrink:0;"></i>
+                    <span>Order ini sudah dibatalkan.</span>
                 </div>
             @endif
         </div>
@@ -41,7 +51,7 @@
                         Status</div>
                     @php
                         $statusMap = [
-                            'pending' => ['badge-orange', 'Pending'],
+                            'pending' => ['badge-orange', $order->isQris() ? 'Menunggu Pembayaran' : 'Pending'],
                             'waiting_verification' => ['badge-blue', 'Menunggu Verifikasi'],
                             'verified' => ['badge-green', 'Verified'],
                             'failed' => ['badge-red', 'Gagal'],
@@ -67,6 +77,9 @@
                     style="display:flex;align-items:center;gap:0.8rem;padding:0.7rem;background:rgba(255,255,255,0.03);border-radius:10px;margin-bottom:0.5rem;">
                     <i class="fas fa-book" style="color:var(--gold);flex-shrink:0;"></i>
                     <span style="font-size:0.88rem;">{{ $item->course_title }}</span>
+                    @if ($order->isQris())
+                        <span style="margin-left:auto;font-weight:700;font-size:0.85rem;">@rupiah($item->price)</span>
+                    @endif
                     @if ($item->course && $order->status === 'verified')
                         <a href="{{ route('user.learn', $item->course) }}" class="btn-primary"
                             style="margin-left:auto;font-size:0.75rem;padding:0.35rem 0.9rem;">
@@ -75,10 +88,44 @@
                     @endif
                 </div>
             @endforeach
+            @if ($order->isQris())
+                <div style="display:flex;justify-content:space-between;padding:0.8rem 0.7rem 0;font-weight:800;">
+                    <span>Total</span><span>@rupiah($order->total)</span>
+                </div>
+            @endif
         </div>
 
+        {{-- Pembayaran QRIS (W4.2) --}}
+        @if ($order->isQris())
+            <div class="dash-card" style="margin-bottom:1.5rem;">
+                <div style="font-weight:700;margin-bottom:0.8rem;font-size:1rem;">
+                    <i class="fas fa-qrcode" style="color:var(--gold);margin-right:0.5rem;"></i> Pembayaran QRIS
+                </div>
+                @if ($payment)
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:0.85rem;margin-bottom:1rem;">
+                        <span style="font-family:monospace;color:var(--text-muted);">{{ $payment->number }}</span>
+                        @include('partials.payment-badge', ['payment' => $payment])
+                    </div>
+                @endif
+                <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+                    @if (\App\Support\OrderFlow::canPay($order))
+                        @if ($payment && $payment->isPending() && $payment->secondsLeft() > 0)
+                            <a href="{{ route('user.payments.show', $payment) }}" class="btn-primary"><i class="fas fa-qrcode"></i> Lanjutkan Bayar</a>
+                        @else
+                            <form method="POST" action="{{ route('user.checkout.pay', $order) }}">
+                                @csrf
+                                <button type="submit" class="btn-primary"><i class="fas fa-qrcode"></i> {{ $payment ? 'Buat QR Baru' : 'Bayar dengan QRIS' }}</button>
+                            </form>
+                        @endif
+                    @elseif ($payment)
+                        <a href="{{ route('user.payments.show', $payment) }}" class="btn-secondary"><i class="fas fa-receipt"></i> Lihat Pembayaran</a>
+                    @endif
+                </div>
+            </div>
+        @endif
+
         {{-- Form Verifikasi YouTube --}}
-        @if ($order->status === 'pending' && !$order->youtubeVerification)
+        @if (! $order->isQris() && $order->status === 'pending' && !$order->youtubeVerification)
             <div class="dash-card">
                 <div style="font-weight:700;margin-bottom:0.5rem;font-size:1rem;">
                     <i class="fab fa-youtube" style="color:#EF4444;margin-right:0.5rem;"></i>
@@ -165,6 +212,14 @@
                     @endif
                 </div>
             </div>
+        @endif
+
+        @if (\App\Support\OrderFlow::canCancel($order))
+            <form method="POST" action="{{ route('user.checkout.cancel', $order) }}" style="margin-top:1.5rem;"
+                onsubmit="return confirm('Batalkan order ini? Kursus dikembalikan ke keranjang.');">
+                @csrf
+                <button type="submit" class="btn-secondary"><i class="fas fa-times"></i> Batalkan Order</button>
+            </form>
         @endif
 
     </div>

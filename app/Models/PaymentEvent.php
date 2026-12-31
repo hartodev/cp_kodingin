@@ -21,6 +21,7 @@ class PaymentEvent extends Model
         'check'           => 'Cek status',
         'amount_mismatch' => 'Nominal tidak cocok',
         'expired_local'   => 'Kedaluwarsa (sistem)',
+        'cancel'          => 'Dibatalkan',
         'admin'           => 'Aksi admin',
     ];
 

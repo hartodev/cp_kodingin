@@ -7,6 +7,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\Course;
+use App\Support\OrderFlow;
 
 class CartController extends Controller
 {
@@ -15,9 +16,13 @@ class CartController extends Controller
     {
         $carts = Cart::with(['course.category', 'course.level'])
             ->where('user_id', auth()->id())
-            ->get();
+            ->get()
+            ->filter(fn(Cart $cart) => $cart->course !== null)
+            ->values();
 
-        return view('user.cart', compact('carts'));
+        $checkout = OrderFlow::checkoutOptions($carts->map(fn(Cart $cart) => $cart->course)->values());
+
+        return view('user.cart', compact('carts', 'checkout'));
     }
 
     // POST /dashboard/cart/add/{course}

@@ -128,14 +128,10 @@
                             style="accent-color:var(--gold-pure);width:16px;height:16px;">
                         <span>Aktifkan fitur QnA</span>
                     </label>
-                    <label style="display:flex;align-items:center;gap:0.8rem;cursor:pointer;font-size:0.9rem;">
-                        <input type="checkbox" name="require_youtube_subscribe" value="1"
-                            {{ old('require_youtube_subscribe', '1') ? 'checked' : '' }}
-                            style="accent-color:var(--gold-pure);width:16px;height:16px;">
-                        <span>Wajib subscribe YouTube</span>
-                    </label>
                 </div>
             </div>
+
+            @include('admin.courses._access', ['course' => null])
 
             {{-- Thumbnail --}}
             <div class="card">

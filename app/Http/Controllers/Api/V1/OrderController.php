@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\YoutubeVerification;
+use App\Services\Payment\PaymentException;
 use App\Support\OrderFlow;
 use App\Support\ShopPresenter;
 use Illuminate\Http\JsonResponse;
@@ -20,7 +21,8 @@ use Illuminate\Validation\Rule;
 /**
  * Checkout, order, dan verifikasi subscribe YouTube (wajib login).
  *
- *   POST /api/v1/checkout                      {course_ids?: []}
+ *   POST /api/v1/checkout                      {course_ids?: [], method?: youtube|qris}
+ *   POST /api/v1/orders/{order}/pay             buat / ambil QR QRIS aktif (W4.2)
  *   GET  /api/v1/orders?status=all|active|verified|cancelled&page=
  *   GET  /api/v1/orders/{order}
  *   POST /api/v1/orders/{order}/cancel          {back_to_cart?: bool}
@@ -81,14 +83,28 @@ class OrderController extends ApiController
             ]);
         }
 
-        $order = OrderFlow::createOrder($user, $courses);
-        $order = $this->load($order);
+        [$method, $error] = OrderFlow::resolveMethod($courses, $request->validated('method'));
+        if ($method === null) {
+            return $this->fail($error, 422, ['checkout' => OrderFlow::checkoutOptions($courses)]);
+        }
 
-        $message = $order->status === 'verified'
-            ? 'Kursus berhasil ditambahkan. Selamat belajar!'
-            : 'Order berhasil dibuat. Silakan lanjutkan verifikasi subscribe YouTube.';
+        $order = OrderFlow::createOrder($user, $courses, $method);
 
-        return $this->created(ShopPresenter::orderDetail($order), $message);
+        $message = match (true) {
+            $order->status === 'verified' => 'Kursus berhasil ditambahkan. Selamat belajar!',
+            $order->isQris()              => 'Order berhasil dibuat. Silakan bayar dengan QRIS.',
+            default                       => 'Order berhasil dibuat. Silakan lanjutkan verifikasi subscribe YouTube.',
+        };
+
+        if ($order->isQris()) {
+            try {
+                OrderFlow::startPayment($order);
+            } catch (PaymentException $e) {
+                $message = 'Order dibuat, tetapi QR belum bisa dibuat: ' . $e->getMessage() . ' Coba bayar lagi dari detail order.';
+            }
+        }
+
+        return $this->created(ShopPresenter::orderDetail($this->load($order)), $message);
     }
 
     public function index(Request $request): JsonResponse
@@ -152,27 +168,34 @@ class OrderController extends ApiController
 
         $backToCart = $request->boolean('back_to_cart');
 
-        DB::transaction(function () use ($model, $user, $backToCart) {
-            $model->update(['status' => 'cancelled']);
-
-            if (! $backToCart) {
-                return;
-            }
-
-            $enrolled = OrderFlow::enrolledCourseIds($user);
-            $open     = OrderFlow::openOrderCourseIds($user);
-
-            foreach ($model->items as $item) {
-                if ($item->course && OrderFlow::blockReason($user, $item->course, $enrolled, $open) === null) {
-                    Cart::firstOrCreate(['user_id' => $user->id, 'course_id' => $item->course_id]);
-                }
-            }
-        });
+        OrderFlow::cancel($model, $user, $backToCart);
 
         return $this->ok(
             ShopPresenter::orderDetail($this->load($model)),
             $backToCart ? 'Order dibatalkan. Kursus dikembalikan ke keranjang.' : 'Order dibatalkan.'
         );
+    }
+
+    /** QR QRIS untuk order: QR aktif dipakai lagi, QR kedaluwarsa diganti baru. */
+    public function pay(Request $request, int $order): JsonResponse
+    {
+        $model = $this->find($request->user(), $order);
+
+        if ($model === null) {
+            return $this->fail('Order tidak ditemukan.', 404);
+        }
+
+        if (! OrderFlow::canPay($model)) {
+            return $this->fail($model->status === 'verified' ? 'Order ini sudah lunas.' : 'Order ini tidak dibayar dengan QRIS.', 422);
+        }
+
+        try {
+            OrderFlow::startPayment($model);
+        } catch (PaymentException $e) {
+            return $this->fail($e->getMessage(), 503);
+        }
+
+        return $this->ok(ShopPresenter::orderDetail($this->load($model)), 'Silakan scan QRIS untuk membayar.');
     }
 
     public function submitVerification(SubmitVerificationRequest $request, int $order): JsonResponse
@@ -268,6 +291,10 @@ class OrderController extends ApiController
 
     private function submitBlockedMessage(Order $order): string
     {
+        if ($order->isQris()) {
+            return 'Order ini dibayar dengan QRIS, bukan subscribe YouTube.';
+        }
+
         return match ($order->status) {
             'waiting_verification' => 'Bukti verifikasi sudah dikirim. Tunggu pemeriksaan admin.',
             'verified'             => 'Order ini sudah terverifikasi.',
