@@ -83,6 +83,16 @@
                     <i class="fas fa-box-open nav-icon"></i> Produk Digital
                 </a>
             @endif
+            @if (\App\Support\Rinova::lineEnabled('market'))
+                <a href="{{ route('user.market.purchases') }}"
+                    class="nav-item {{ in_array((string) $currentRoute, ['user.market.purchases'], true) ? 'active' : '' }}">
+                    <i class="fas fa-shopping-bag nav-icon"></i> Pembelian Market
+                </a>
+                <a href="{{ route('user.market.seller') }}"
+                    class="nav-item {{ str_starts_with((string) $currentRoute, 'user.market.seller') ? 'active' : '' }}">
+                    <i class="fas fa-store nav-icon"></i> Toko Saya
+                </a>
+            @endif
             <a href="{{ route('user.payments.index') }}"
                 class="nav-item {{ str_starts_with((string) $currentRoute, 'user.payments.') ? 'active' : '' }}">
                 <i class="fas fa-receipt nav-icon"></i> Pembayaran

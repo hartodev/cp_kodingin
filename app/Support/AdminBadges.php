@@ -59,9 +59,11 @@ final class AdminBadges
                 'verifications' => YoutubeVerification::where('status', 'pending')->count(),
                 'contacts' => Contact::where('is_read', false)->count(),
                 'tech_leads' => self::safeCount(fn () => TechLead::where('status', 'new')->count()),
+                'market_sellers' => self::safeCount(fn () => \App\Models\MarketSeller::where('status', 'pending')->count()),
+                'market_review' => self::safeCount(fn () => \App\Models\MarketProduct::where('status', 'review')->count()),
             ];
         } catch (Throwable) {
-            return ['verifications' => 0, 'contacts' => 0, 'tech_leads' => 0];
+            return ['verifications' => 0, 'contacts' => 0, 'tech_leads' => 0, 'market_sellers' => 0, 'market_review' => 0];
         }
     }
 }

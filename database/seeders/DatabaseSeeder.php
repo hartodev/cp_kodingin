@@ -44,6 +44,7 @@ class DatabaseSeeder extends Seeder
                 PpobSampleSeeder::class,  // produk PPOB contoh (nonaktif)
                 TechSampleSeeder::class,  // lead + penawaran contoh Rinova Tech
                 DigitalSampleSeeder::class, // produk digital contoh
+                MarketSampleSeeder::class,  // toko + produk market contoh
             ]);
         } else {
             $this->command?->info('Data contoh dilewati (RINOVA_SEED_DEMO tidak aktif).');

@@ -36,6 +36,11 @@ Route::get('/hapus-akun', [\App\Http\Controllers\Frontend\LegalController::class
 // Rinova Pay (W5.2): pintu masuk publik -> halaman beli di dashboard (login).
 Route::get('/pay', [\App\Http\Controllers\User\PpobController::class, 'home'])->name('pay.home');
 
+// Rinova Market (W8.1): katalog publik + link unduh sementara (bertanda tangan).
+Route::get('/market', [\App\Http\Controllers\Frontend\MarketController::class, 'index'])->name('market.index');
+Route::get('/market/download/{order}', [\App\Http\Controllers\Frontend\MarketController::class, 'signedDownload'])->whereNumber('order')->middleware(['signed', 'throttle:20,1'])->name('market.download.signed');
+Route::get('/market/{product}', [\App\Http\Controllers\Frontend\MarketController::class, 'show'])->name('market.show');
+
 // Rinova Digital (W7.1): katalog publik + link unduh sementara (bertanda tangan).
 Route::get('/digital', [\App\Http\Controllers\Frontend\DigitalController::class, 'index'])->name('digital.index');
 Route::get('/digital/download/{order}', \App\Http\Controllers\Frontend\DigitalDownloadController::class)
@@ -110,6 +115,18 @@ Route::middleware(['auth', 'role:user'])
     // Verifikasi YouTube
     Route::post('/verification/{order}/submit', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'submit'])->name('verification.submit');
     Route::get('/verification/{order}/status', [\App\Http\Controllers\User\YoutubeVerificationController::class, 'status'])->name('verification.status');
+
+    // Rinova Market (W8.1): pembeli dan seller
+    Route::get('/market/purchases', [\App\Http\Controllers\User\MarketController::class, 'purchases'])->name('market.purchases');
+    Route::get('/market/orders/{order}/download', [\App\Http\Controllers\User\MarketController::class, 'download'])->whereNumber('order')->middleware('throttle:20,1')->name('market.download');
+    Route::get('/market/seller', [\App\Http\Controllers\User\MarketSellerController::class, 'index'])->name('market.seller');
+    Route::post('/market/seller', [\App\Http\Controllers\User\MarketSellerController::class, 'apply'])->middleware('throttle:5,1')->name('market.seller.apply');
+    Route::get('/market/seller/products/create', [\App\Http\Controllers\User\MarketSellerController::class, 'create'])->name('market.seller.products.create');
+    Route::post('/market/seller/products', [\App\Http\Controllers\User\MarketSellerController::class, 'store'])->name('market.seller.products.store');
+    Route::get('/market/seller/products/{product}/edit', [\App\Http\Controllers\User\MarketSellerController::class, 'edit'])->name('market.seller.products.edit');
+    Route::put('/market/seller/products/{product}', [\App\Http\Controllers\User\MarketSellerController::class, 'update'])->name('market.seller.products.update');
+    Route::post('/market/seller/products/{product}/archive', [\App\Http\Controllers\User\MarketSellerController::class, 'archive'])->name('market.seller.products.archive');
+    Route::post('/market/{product}/buy', [\App\Http\Controllers\User\MarketController::class, 'buy'])->middleware('throttle:10,1')->name('market.buy');
 
     // Rinova Digital (W7.1)
     Route::get('/digital', [\App\Http\Controllers\User\DigitalController::class, 'index'])->name('digital.index');
@@ -354,6 +371,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:keuangan.kelola')->group(function () {
             Route::post('payments/test', [\App\Http\Controllers\Admin\PaymentController::class, 'test'])->middleware('throttle:10,1')->name('payments.test');
             Route::post('payments/{payment}/check', [\App\Http\Controllers\Admin\PaymentController::class, 'check'])->whereNumber('payment')->middleware('throttle:20,1')->name('payments.check');
+        });
+
+        // -- Rinova Market (W8.1): izin market.kelola ------------------------
+        Route::middleware('permission:market.kelola')->prefix('market')->name('market.')->group(function () {
+            Route::get('sellers', [\App\Http\Controllers\Admin\MarketController::class, 'sellers'])->name('sellers.index');
+            Route::get('sellers/{seller}', [\App\Http\Controllers\Admin\MarketController::class, 'seller'])->whereNumber('seller')->name('sellers.show');
+            Route::post('sellers/{seller}/review', [\App\Http\Controllers\Admin\MarketController::class, 'reviewSeller'])->whereNumber('seller')->name('sellers.review');
+            Route::get('products', [\App\Http\Controllers\Admin\MarketController::class, 'products'])->name('products.index');
+            Route::get('products/{product}', [\App\Http\Controllers\Admin\MarketController::class, 'product'])->name('products.show');
+            Route::get('products/{product}/file', [\App\Http\Controllers\Admin\MarketController::class, 'productFile'])->name('products.file');
+            Route::post('products/{product}/review', [\App\Http\Controllers\Admin\MarketController::class, 'reviewProduct'])->name('products.review');
+            Route::get('orders', [\App\Http\Controllers\Admin\MarketController::class, 'orders'])->name('orders.index');
+            Route::put('settings', [\App\Http\Controllers\Admin\MarketController::class, 'settings'])->name('settings');
         });
 
         // -- Rinova Digital (W7.1): izin digital.kelola ----------------------

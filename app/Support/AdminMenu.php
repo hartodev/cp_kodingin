@@ -45,6 +45,11 @@ final class AdminMenu
                 ['label' => 'Penawaran', 'icon' => 'fas fa-file-invoice', 'route' => 'admin.tech.quotations.index', 'active' => 'admin.tech.quotations.*', 'can' => 'tech.kelola'],
                 ['label' => 'Proyek', 'icon' => 'fas fa-tasks', 'route' => 'admin.tech.projects.index', 'active' => 'admin.tech.projects.*', 'can' => 'tech.kelola'],
             ]],
+            ['title' => 'Rinova Market', 'items' => [
+                ['label' => 'Seller', 'icon' => 'fas fa-store', 'route' => 'admin.market.sellers.index', 'active' => 'admin.market.sellers.*', 'can' => 'market.kelola', 'badge' => 'market_sellers'],
+                ['label' => 'Review Produk', 'icon' => 'fas fa-clipboard-check', 'route' => 'admin.market.products.index', 'active' => 'admin.market.products.*', 'can' => 'market.kelola', 'badge' => 'market_review'],
+                ['label' => 'Order Market', 'icon' => 'fas fa-shopping-bag', 'route' => 'admin.market.orders.index', 'active' => 'admin.market.orders.*', 'can' => 'market.kelola'],
+            ]],
             ['title' => 'Rinova Digital', 'items' => [
                 ['label' => 'Produk Digital', 'icon' => 'fas fa-box-open', 'route' => 'admin.digital.products.index', 'active' => 'admin.digital.products.*', 'can' => 'digital.kelola'],
                 ['label' => 'Order Digital', 'icon' => 'fas fa-receipt', 'route' => 'admin.digital.orders.index', 'active' => 'admin.digital.orders.*', 'can' => 'digital.kelola'],

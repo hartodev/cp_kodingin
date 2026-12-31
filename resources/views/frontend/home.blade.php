@@ -11,7 +11,7 @@
         'pay' => ['cta' => 'Beli sekarang', 'url' => url('/pay'), 'points' => ['Pulsa, paket data, token listrik', 'Bayar tagihan PLN, BPJS, PDAM', 'Pembayaran QRIS']],
         'tech' => ['cta' => 'Ajukan proyek', 'url' => url('/tech'), 'points' => ['Pembuatan aplikasi web dan mobile', 'Penawaran dan invoice resmi', 'Pantau progres proyek']],
         'digital' => ['cta' => 'Lihat produk', 'url' => url('/digital'), 'points' => ['Template dan source code', 'E-book dan aset desain', 'Unduh langsung setelah bayar']],
-        'market' => ['cta' => 'Segera hadir', 'url' => null, 'points' => ['Marketplace aplikasi siap pakai', 'Banyak seller terverifikasi', 'Transaksi aman']],
+        'market' => ['cta' => 'Jelajahi', 'url' => url('/market'), 'points' => ['Marketplace aplikasi siap pakai', 'Banyak seller terverifikasi', 'Transaksi aman']],
     ];
     $steps = [
         ['01', 'fas fa-user-plus', 'Daftar gratis', 'Buat akun dengan email. Satu akun dipakai untuk semua layanan.'],
