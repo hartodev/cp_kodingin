@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -18,6 +19,11 @@ class AuthServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Superadmin selalu diizinkan untuk semua izin (W0.3).
+        Gate::before(function ($user, string $ability) {
+            return method_exists($user, 'hasRole') && $user->hasRole('superadmin') ? true : null;
+        });
+
         // Proyek ini tidak punya rute bernama "password.reset" (yang ada auth.password.reset
         // dan admin.password.reset), sehingga email reset bawaan Laravel akan galat.
         // Link di email diarahkan ke halaman reset yang sesuai role.

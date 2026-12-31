@@ -67,5 +67,8 @@ class Kernel extends HttpKernel
         'role' => \App\Http\Middleware\RoleMiddleware::class,
         'enrolled' => \App\Http\Middleware\IsEnrolled::class,
         'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+        // spatie/laravel-permission (W0.3). Alias 'role' tetap milik RoleMiddleware (kolom users.role).
+        'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+        'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
     ];
 }

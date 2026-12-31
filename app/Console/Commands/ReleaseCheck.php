@@ -96,6 +96,20 @@ class ReleaseCheck extends Command
             $this->check("Setting {$key}", filled($value), 'Isi di Admin > Pengaturan', is_string($value) ? $value : '-', $level);
         }
 
+        $this->section('Peran dan izin');
+        $hasPermissionPackage = class_exists(\Spatie\Permission\Models\Role::class);
+        $this->check('Paket spatie/laravel-permission', $hasPermissionPackage, 'Jalankan: composer install');
+        if ($hasPermissionPackage) {
+            try {
+                $roleCount = \Spatie\Permission\Models\Role::query()->count();
+                $this->check('Peran RINOVA tersedia', $roleCount >= count(\App\Support\RinovaRoles::roles()), 'Jalankan: php artisan rinova:roles --sync', $roleCount . ' peran');
+                $superCount = \App\Models\User::role('superadmin')->count();
+                $this->check('Ada akun superadmin', $superCount > 0, 'Jalankan: php artisan rinova:roles --sync', $superCount . ' akun');
+            } catch (Throwable $e) {
+                $this->check('Tabel peran dan izin', false, 'Jalankan: php artisan migrate --force');
+            }
+        }
+
         $this->section('Rute API');
         $names = collect(Route::getRoutes()->getRoutes())->map(fn($r) => $r->getName())->filter()->values();
         foreach ([
