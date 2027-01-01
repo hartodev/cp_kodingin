@@ -90,6 +90,11 @@ final class HealthCheck
         $wd = $safeCount(fn() => MarketWithdrawal::whereIn('status', MarketWithdrawal::OPEN)->where('created_at', '<', now()->subDays(3))->count());
         $add('Antrean', 'Penarikan seller > 3 hari', $wd ? 'AWAS' : 'OK', $wd . ' pengajuan');
 
+        $wwd = $safeCount(fn() => \App\Models\WalletWithdrawal::whereIn('status', \App\Models\WalletWithdrawal::OPEN)->where('created_at', '<', now()->subDays(3))->count());
+        $add('Antrean', 'Penarikan saldo member > 3 hari', $wwd ? 'AWAS' : 'OK', $wwd . ' pengajuan');
+        $neg = $safeCount(fn() => \App\Models\Wallet::where('balance', '<', 0)->count());
+        $add('Antrean', 'Saldo member minus', $neg ? 'AWAS' : 'OK', $neg . ' akun (refund QRIS isi saldo)');
+
         return $rows;
     }
 

@@ -39,6 +39,8 @@ final class AdminMenu
             ]],
             ['title' => 'Keuangan', 'items' => [
                 ['label' => 'Pembayaran', 'icon' => 'fas fa-qrcode', 'route' => 'admin.payments.index', 'active' => 'admin.payments.*', 'can' => 'keuangan.lihat'],
+                ['label' => 'Saldo Member', 'icon' => 'fas fa-wallet', 'route' => 'admin.wallet.index', 'active' => ['admin.wallet.index', 'admin.wallet.show'], 'can' => 'keuangan.lihat'],
+                ['label' => 'Penarikan Saldo', 'icon' => 'fas fa-money-check-alt', 'route' => 'admin.wallet.withdrawals.index', 'active' => 'admin.wallet.withdrawals.*', 'can' => 'keuangan.lihat', 'badge' => 'wallet_withdrawals'],
                 ['label' => 'Penarikan Seller', 'icon' => 'fas fa-hand-holding-usd', 'route' => 'admin.market.withdrawals.index', 'active' => 'admin.market.withdrawals.*', 'can' => 'keuangan.lihat', 'badge' => 'market_withdrawals'],
             ]],
             ['title' => 'Rinova Tech', 'items' => [

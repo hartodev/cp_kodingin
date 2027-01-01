@@ -62,9 +62,10 @@ final class AdminBadges
                 'market_sellers' => self::safeCount(fn () => \App\Models\MarketSeller::where('status', 'pending')->count()),
                 'market_review' => self::safeCount(fn () => \App\Models\MarketProduct::where('status', 'review')->count()),
                 'market_withdrawals' => self::safeCount(fn () => \App\Models\MarketWithdrawal::whereIn('status', ['requested', 'approved'])->count()),
+                'wallet_withdrawals' => self::safeCount(fn () => \App\Models\WalletWithdrawal::whereIn('status', ['requested', 'approved'])->count()),
             ];
         } catch (Throwable) {
-            return ['verifications' => 0, 'contacts' => 0, 'tech_leads' => 0, 'market_sellers' => 0, 'market_review' => 0, 'market_withdrawals' => 0];
+            return ['verifications' => 0, 'contacts' => 0, 'tech_leads' => 0, 'market_sellers' => 0, 'market_review' => 0, 'market_withdrawals' => 0, 'wallet_withdrawals' => 0];
         }
     }
 }

@@ -40,6 +40,7 @@ class PaymentService
         'tech_invoice' => TechInvoicePaymentHandler::class,
         'digital'      => DigitalPaymentHandler::class,
         'market'       => MarketPaymentHandler::class,
+        'wallet_topup' => WalletTopupPaymentHandler::class,
     ];
 
     public const LINES = ['academy', 'pay', 'tech', 'digital', 'market'];

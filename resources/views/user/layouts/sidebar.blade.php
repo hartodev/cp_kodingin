@@ -65,6 +65,12 @@
                 class="nav-item {{ $currentRoute === 'user.wishlist' ? 'active' : '' }}">
                 <i class="fas fa-heart nav-icon"></i> Wishlist
             </a>
+            @if (\App\Support\Rinova::lineEnabled('pay') || \App\Models\Wallet::where('user_id', auth()->id())->where('balance', '!=', 0)->exists())
+                <a href="{{ route('user.wallet.index') }}"
+                    class="nav-item {{ str_starts_with((string) $currentRoute, 'user.wallet.') ? 'active' : '' }}">
+                    <i class="fas fa-wallet nav-icon"></i> Saldo
+                </a>
+            @endif
             @if (\App\Support\Rinova::lineEnabled('pay'))
                 <a href="{{ route('user.pay.index') }}"
                     class="nav-item {{ str_starts_with((string) $currentRoute, 'user.pay.') ? 'active' : '' }}">

@@ -56,6 +56,8 @@ class Payment extends Model
         'invoice'      => 'Invoice Rinova Tech',
         'digital'      => 'Produk digital',
         'market'       => 'Rinova Market',
+        'tech_invoice' => 'Invoice Rinova Tech',
+        'wallet_topup' => 'Isi saldo',
     ];
 
     protected $guarded = [];

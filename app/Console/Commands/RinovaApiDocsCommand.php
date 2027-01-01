@@ -21,7 +21,7 @@ class RinovaApiDocsCommand extends Command
         'auth' => 'Akun dan login', 'site' => 'Info situs dan branding', 'catalog' => 'Katalog Academy',
         'learn' => 'Belajar (kursus saya)', 'shop' => 'Keranjang dan checkout Academy', 'content' => 'Konten (blog, notifikasi)',
         'payments' => 'Pembayaran QRIS', 'ppob' => 'Rinova Pay (PPOB)', 'tech' => 'Rinova Tech',
-        'digital' => 'Rinova Digital', 'market' => 'Rinova Market',
+        'digital' => 'Rinova Digital', 'market' => 'Rinova Market', 'wallet' => 'Saldo (wallet)',
     ];
 
     public function handle(): int

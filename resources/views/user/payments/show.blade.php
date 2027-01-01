@@ -23,6 +23,9 @@
                 @if ($payment->purpose === 'market' && $payment->isPaid())
                     <a href="{{ route('user.market.purchases') }}" class="btn-primary"><i class="fas fa-download"></i> Unduh aplikasi</a>
                 @endif
+                @if ($payment->purpose === 'wallet_topup')
+                    <a href="{{ route('user.wallet.index') }}" class="btn-primary"><i class="fas fa-wallet"></i> Lihat saldo</a>
+                @endif
                 @if ($payment->purpose === 'digital' && $payment->isPaid())
                     <a href="{{ route('user.digital.index') }}" class="btn-primary"><i class="fas fa-download"></i> Unduh produk</a>
                 @endif

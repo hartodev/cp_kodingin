@@ -126,6 +126,12 @@ Route::middleware(['auth', 'role:user'])
     Route::get('/market/seller/products/{product}/edit', [\App\Http\Controllers\User\MarketSellerController::class, 'edit'])->name('market.seller.products.edit');
     Route::put('/market/seller/products/{product}', [\App\Http\Controllers\User\MarketSellerController::class, 'update'])->name('market.seller.products.update');
     Route::post('/market/seller/products/{product}/archive', [\App\Http\Controllers\User\MarketSellerController::class, 'archive'])->name('market.seller.products.archive');
+    // Saldo (W10.1)
+    Route::get('/saldo', [\App\Http\Controllers\User\WalletController::class, 'index'])->name('wallet.index');
+    Route::post('/saldo/topup', [\App\Http\Controllers\User\WalletController::class, 'topup'])->middleware('throttle:10,1')->name('wallet.topup');
+    Route::post('/saldo/withdrawals', [\App\Http\Controllers\User\WalletController::class, 'withdraw'])->middleware('throttle:5,1')->name('wallet.withdraw');
+    Route::post('/saldo/withdrawals/{withdrawal}/cancel', [\App\Http\Controllers\User\WalletController::class, 'cancelWithdrawal'])->whereNumber('withdrawal')->name('wallet.withdrawals.cancel');
+
     Route::post('/market/seller/withdrawals', [\App\Http\Controllers\User\MarketWithdrawalController::class, 'store'])->middleware('throttle:5,1')->name('market.withdrawals.store');
     Route::post('/market/seller/withdrawals/{withdrawal}/cancel', [\App\Http\Controllers\User\MarketWithdrawalController::class, 'cancel'])->whereNumber('withdrawal')->name('market.withdrawals.cancel');
     Route::post('/market/{product}/buy', [\App\Http\Controllers\User\MarketController::class, 'buy'])->middleware('throttle:10,1')->name('market.buy');
@@ -383,6 +389,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:keuangan.kelola')->group(function () {
             Route::post('market/withdrawals/{withdrawal}/process', [\App\Http\Controllers\Admin\MarketWithdrawalController::class, 'process'])->whereNumber('withdrawal')->name('market.withdrawals.process');
             Route::put('market/withdrawals/settings', [\App\Http\Controllers\Admin\MarketWithdrawalController::class, 'settings'])->name('market.withdrawals.settings');
+        });
+
+        // -- Saldo member (W10.1): lihat keuangan.lihat, ubah keuangan.kelola --
+        Route::middleware('permission:keuangan.lihat')->group(function () {
+            Route::get('wallet', [\App\Http\Controllers\Admin\WalletController::class, 'index'])->name('wallet.index');
+            Route::get('wallet/withdrawals', [\App\Http\Controllers\Admin\WalletController::class, 'withdrawals'])->name('wallet.withdrawals.index');
+            Route::get('wallet/{user}', [\App\Http\Controllers\Admin\WalletController::class, 'show'])->whereNumber('user')->name('wallet.show');
+        });
+        Route::middleware('permission:keuangan.kelola')->group(function () {
+            Route::put('wallet/settings', [\App\Http\Controllers\Admin\WalletController::class, 'settings'])->name('wallet.settings');
+            Route::post('wallet/withdrawals/{withdrawal}/process', [\App\Http\Controllers\Admin\WalletController::class, 'process'])->whereNumber('withdrawal')->name('wallet.withdrawals.process');
+            Route::post('wallet/{user}/adjust', [\App\Http\Controllers\Admin\WalletController::class, 'adjust'])->whereNumber('user')->middleware('throttle:20,1')->name('wallet.adjust');
+            Route::post('wallet/{user}/freeze', [\App\Http\Controllers\Admin\WalletController::class, 'freeze'])->whereNumber('user')->name('wallet.freeze');
         });
 
         // -- Rinova Market (W8.1): izin market.kelola ------------------------

@@ -7,7 +7,7 @@ Dibuat otomatis oleh `php artisan rinova:api-docs`. Jangan diedit manual.
 - Waktu di respons: ISO 8601 UTC. Tampilkan dalam WIB (Asia/Jakarta) di aplikasi.
 - Uang: integer rupiah, tanpa desimal.
 - Endpoint webhook hanya untuk Midtrans/Digiflazz, tidak dipanggil dari aplikasi.
-- Total endpoint: 164
+- Total endpoint: 171
 
 ## Admin (`admin`)
 
@@ -293,6 +293,18 @@ Dibuat otomatis oleh `php artisan rinova:api-docs`. Jangan diedit manual.
 | Metode | Path | Nama rute | Akses | Batas |
 |---|---|---|---|---|
 | GET | `/api/v1/testimonials` | api.v1.content.testimonials | publik | 120,1 |
+
+## Saldo (wallet) (`wallet`)
+
+| Metode | Path | Nama rute | Akses | Batas |
+|---|---|---|---|---|
+| GET | `/api/v1/wallet` | api.v1.wallet.show | Bearer token | 120,1 |
+| GET | `/api/v1/wallet/mutations` | api.v1.wallet.mutations | Bearer token | 120,1 |
+| GET | `/api/v1/wallet/topups` | api.v1.wallet.topups.index | Bearer token | 120,1 |
+| POST | `/api/v1/wallet/topups` | api.v1.wallet.topups.store | Bearer token | 120,1 |
+| GET | `/api/v1/wallet/withdrawals` | api.v1.wallet.withdrawals.index | Bearer token | 120,1 |
+| POST | `/api/v1/wallet/withdrawals` | api.v1.wallet.withdrawals.store | Bearer token | 120,1 |
+| POST | `/api/v1/wallet/withdrawals/{withdrawal}/cancel` | api.v1.wallet.withdrawals.cancel | Bearer token | 120,1 |
 
 ## Wishlist (`wishlist`)
 
